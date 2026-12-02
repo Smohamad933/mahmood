@@ -1,0 +1,310 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Archive, Bell, ChevronLeft, Gem, LayoutDashboard, ListOrdered, LogOut,
+  Menu, Plus, RefreshCw, ShieldCheck, Sparkles, Stamp, Undo2, UserRound, Users, X,
+} from 'lucide-react';
+import { useStore } from '../lib/store';
+import { Avatar } from './ui';
+import { faNum } from '../lib/fa';
+import { fmtJalali, greeting } from '../lib/jalali';
+import { STATUS_META } from '../lib/statuses';
+
+// =====================================================================
+// پوستهٔ کلی برنامه — نوار کناری، سرصفحه، اعلان‌ها و منوی کاربر (بخش ۱۶.۷)
+// =====================================================================
+
+function NotificationIcon({ eventKey }: { eventKey: string }) {
+  if (eventKey === 'DESIGN_SUBMITTED_NOTIFY_STORE') return <Stamp size={16} />;
+  if (eventKey === 'DESIGN_APPROVAL_ESCALATED') return <ShieldCheck size={16} />;
+  if (eventKey === 'DESIGN_REVISION_NOTIFY_WORKSHOP') return <Undo2 size={16} />;
+  if (eventKey === 'ORDER_CREATED_NOTIFY_WORKSHOP') return <Sparkles size={16} />;
+  if (eventKey === 'CUSTOMER_ORDER_READY_SMS') return <Bell size={16} />;
+  return <Bell size={16} />;
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { state, currentUser, actions } = useStore();
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const myNotifications = useMemo(
+    () => state.notifications
+      .filter((n) => n.userId === currentUser?.id)
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+    [state.notifications, currentUser],
+  );
+  const unreadCount = myNotifications.filter((n) => !n.read).length;
+
+  // تعداد اقدام‌های لازم برای نشان نوار کناری
+  const actionCount = useMemo(() => {
+    if (!currentUser) return 0;
+    const orders = currentUser.isAdmin
+      ? state.orders
+      : state.orders.filter((o) =>
+          currentUser.role === 'WORKSHOP'
+            ? o.workshopId === currentUser.branchId
+            : o.originBranchId === currentUser.branchId);
+    return orders.filter((o) => {
+      if (currentUser.role === 'WORKSHOP') {
+        return ['AWAITING_WORKSHOP_REVIEW', 'DESIGN_REVISION_REQUESTED', 'WAITING_FOR_STORE_INFO'].includes(o.status)
+          || (o.status === 'SHIPPED' && false);
+      }
+      return ['AWAITING_STORE_DESIGN_APPROVAL', 'SHIPPED', 'RECEIVED', 'WAITING_FOR_STORE_INFO'].includes(o.status);
+    }).length;
+  }, [state.orders, currentUser]);
+
+  const onSearch = () => {
+    if (!query.trim()) return;
+    navigate(`/orders?q=${encodeURIComponent(query.trim())}`);
+  };
+
+  return (
+    <div className="app-shell">
+      {/* نوار کناری */}
+      <aside className={`app-sidebar ${sidebarOpen ? 'app-sidebar--open' : ''}`} data-testid="app-sidebar">
+        <div className="app-sidebar__brand">
+          <span className="app-sidebar__gem"><Gem size={20} /></span>
+          <div>
+            <div className="app-sidebar__title">گالری میناکاری</div>
+            <div className="app-sidebar__subtitle">سامانهٔ مدیریت سفارش</div>
+          </div>
+          <button
+            className="app-header__icon-btn app-header__icon-btn--mobile"
+            style={{ marginInlineStart: 'auto', background: 'transparent', color: '#a3937c', borderColor: 'rgba(255,255,255,.12)' }}
+            onClick={() => setSidebarOpen(false)}
+            aria-label="بستن منو"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <nav className="app-sidebar__nav" data-testid="app-nav">
+          <Link className="nav-item" to="/" onClick={() => setSidebarOpen(false)}>
+            <LayoutDashboard size={17} />
+            داشبورد
+          </Link>
+          <div className="app-sidebar__section">سفارش‌ها</div>
+          <Link className="nav-item" to="/orders" onClick={() => setSidebarOpen(false)} data-testid="nav-orders">
+            <ListOrdered size={17} />
+            صف کار و فهرست
+            {actionCount > 0 && <span className="nav-item__badge">{faNum(actionCount)}</span>}
+          </Link>
+          <Link className="nav-item" to="/orders/new" onClick={() => setSidebarOpen(false)} data-testid="nav-order-create">
+            <Plus size={17} />
+            ثبت سفارش جدید
+          </Link>
+          <div className="app-sidebar__section">آرشیو</div>
+          <Link className="nav-item" to="/orders?archive=1" onClick={() => setSidebarOpen(false)}>
+            <Archive size={17} />
+            سفارش‌های تکمیل‌شده
+          </Link>
+          {currentUser?.isAdmin && (
+            <>
+              <div className="app-sidebar__section">مدیریت</div>
+              <Link className="nav-item" to="/admin" onClick={() => setSidebarOpen(false)} data-testid="nav-admin">
+                <Users size={17} />
+                کاربران و شعبه‌ها
+              </Link>
+            </>
+          )}
+        </nav>
+
+        <div className="app-sidebar__footer">
+          <div>نسخهٔ ۱.۳ — معماری یکپارچهٔ ماژولار</div>
+          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 7 }}>
+            <button
+              className="btn btn--ghost btn--sm"
+              style={{ background: 'rgba(255,255,255,.06)', color: '#a3937c', borderColor: 'rgba(255,255,255,.12)' }}
+              onClick={() => { actions.resetDemo(); }}
+              title="بازنشانی دادهٔ نمایشی"
+            >
+              <RefreshCw size={12} />
+              بازنشانی دمو
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {sidebarOpen && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 35, background: 'rgba(24,18,10,.4)' }}
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <div className="app-main">
+        {/* سرصفحه */}
+        <header className="app-header" data-testid="app-header">
+          <button
+            className="app-header__icon-btn app-header__icon-btn--mobile"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="بازکردن منو"
+          >
+            <Menu size={17} />
+          </button>
+
+          <div className="app-header__search" data-testid="header-search">
+            <ListOrdered size={15} />
+            <input
+              type="search"
+              placeholder="جست‌وجوی شمارهٔ سفارش، نام مشتری یا محصول…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') onSearch(); }}
+              aria-label="جست‌وجو در سفارش‌ها"
+            />
+          </div>
+
+          <div className="app-header__spacer" />
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--ink-2)', fontSize: 12.5, fontWeight: 600 }} className="app-header__date">
+            {fmtJalali(new Date())}
+          </div>
+
+          <button
+            className="app-header__icon-btn"
+            onClick={() => { setNotifOpen(true); }}
+            aria-label={`اعلان‌ها (${unreadCount} خوانده‌نشده)`}
+            data-testid="notifications-button"
+          >
+            <Bell size={17} />
+            {unreadCount > 0 && <span className="app-header__bell-dot" />}
+          </button>
+
+          <div ref={userMenuRef} style={{ position: 'relative' }}>
+            <button
+              className="user-chip"
+              onClick={() => setUserMenuOpen((v) => !v)}
+              data-testid="user-menu-button"
+              aria-haspopup="menu"
+              aria-expanded={userMenuOpen}
+            >
+              {currentUser && <Avatar user={currentUser} size="sm" />}
+              <span style={{ textAlign: 'start' }}>
+                <span className="user-chip__name">{currentUser?.name}</span>
+                <br />
+                <span className="user-chip__role">{currentUser?.jobTitle}</span>
+              </span>
+              <ChevronLeft size={14} />
+            </button>
+
+            <AnimatePresence>
+              {userMenuOpen && (
+                <motion.div
+                  className="user-menu"
+                  initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: 0.15 }}
+                  role="menu"
+                >
+                  <div className="user-menu__header">
+                    <div className="user-menu__name">{currentUser?.name}</div>
+                    <div className="user-menu__meta">{currentUser?.jobTitle}</div>
+                  </div>
+                  <div className="user-menu__label">ورود نمایشی با کاربر دیگر</div>
+                  {state.users.map((u) => (
+                    <button
+                      key={u.id}
+                      className="user-menu__item"
+                      onClick={() => { actions.login(u.id); setUserMenuOpen(false); navigate('/'); }}
+                    >
+                      <Avatar user={u} size="sm" />
+                      {u.name}
+                      <span className="text-muted" style={{ marginInlineStart: 'auto' }}>{u.jobTitle}</span>
+                    </button>
+                  ))}
+                  <hr className="hairline" style={{ margin: '6px 0' }} />
+                  <button className="user-menu__item user-menu__item--danger" onClick={() => { actions.logout(); navigate('/login'); }}>
+                    <LogOut size={15} />
+                    خروج از حساب
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </header>
+
+        <main className="app-main">
+          {children}
+        </main>
+      </div>
+
+      {/* کشوی اعلان‌ها */}
+      <AnimatePresence>
+        {notifOpen && (
+          <motion.div
+            className="notification-drawer"
+            data-testid="notification-drawer"
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%' }}
+            transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+          >
+            <div className="notification-drawer__header">
+              <Bell size={18} />
+              <span className="notification-drawer__title">اعلان‌ها</span>
+              <span className="chip chip--gold">{faNum(unreadCount)} خوانده‌نشده</span>
+              <span style={{ flex: 1 }} />
+              <button className="btn btn--ghost btn--sm" onClick={() => actions.markAllNotificationsRead()}>
+                همه خوانده شد
+              </button>
+              <button className="app-header__icon-btn" style={{ width: 34, height: 34 }} onClick={() => setNotifOpen(false)} aria-label="بستن">
+                <X size={15} />
+              </button>
+            </div>
+            <div className="notification-drawer__list">
+              {myNotifications.length === 0 && (
+                <div className="empty-state">
+                  <span className="empty-state__icon"><Bell size={24} /></span>
+                  <span className="empty-state__title">اعلانی ندارید</span>
+                  <span className="empty-state__text">رویدادهای مربوط به سفارش‌های شما اینجا نمایش داده می‌شود.</span>
+                </div>
+              )}
+              {myNotifications.map((n) => {
+                const order = state.orders.find((o) => o.publicId === n.orderPublicId);
+                const meta = order ? STATUS_META[order.status] : null;
+                return (
+                  <button
+                    key={n.id}
+                    className={`notification-item ${n.read ? '' : 'notification-item--unread'}`}
+                    onClick={() => {
+                      actions.markNotificationRead(n.id);
+                      setNotifOpen(false);
+                      if (order) navigate(`/orders/${order.publicId}`);
+                    }}
+                    data-testid={`notification-item-${n.id}`}
+                  >
+                    <span
+                      className="notification-item__icon"
+                      style={{
+                        background: meta?.bg ?? 'var(--gold-soft)',
+                        color: meta?.fg ?? 'var(--gold-strong)',
+                      }}
+                    >
+                      <NotificationIcon eventKey={n.eventKey} />
+                    </span>
+                    <span style={{ flex: 1 }}>
+                      <span className="notification-item__title">{n.title}</span>
+                      {n.body && <span className="notification-item__body" style={{ display: 'block' }}>{n.body}</span>}
+                      <span className="notification-item__time" style={{ display: 'block' }}>
+                        {n.orderNumber && <span style={{ direction: 'ltr', display: 'inline-block' }}>{n.orderNumber}</span>}
+                      </span>
+                    </span>
+                    {!n.read && <span className="notification-item__unread-dot" />}
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

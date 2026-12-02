@@ -1,0 +1,20 @@
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# .NET / backend
+bin/
+obj/
+*.user
+.vs/
+.idea/
+
+# OS / misc
+.DS_Store
+Thumbs.db
+
+# Secrets (نباید در مخزن ذخیره شوند)
+*.env
+appsettings.*.Local.json

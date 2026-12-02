@@ -1,0 +1,420 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowLeft, ArrowRight, Building2, Check, Gem, Package, Phone, Scale,
+  Store, Tag, UserRound, CheckCircle2,
+} from 'lucide-react';
+import { useStore } from '../lib/store';
+import { JalaliPicker } from '../components/ui';
+import { toast } from '../lib/toast';
+import { faNum, faDigits, faWeight, isValidIranMobile, normalizePhone } from '../lib/fa';
+import { fmtJalali } from '../lib/jalali';
+import { PRIORITY_LABEL } from '../lib/statuses';
+
+// =====================================================================
+// فرم ثبت سفارش (بخش ۱۶.۷: order-create-page, order-form)
+// سفارش مشتری: نام و شمارهٔ مشتری الزامی. سفارش مغازه: بدون مشتری.
+// IDهای ثابت طبق بخش ۱۶.۸ سند.
+// =====================================================================
+
+type WizardStep = 0 | 1 | 2;
+
+const STEP_TITLES = ['نوع و فوریت', 'مشخصات سفارش', 'بازبینی و ثبت'];
+
+export function OrderCreatePage() {
+  const { state, currentUser, actions } = useStore();
+  const navigate = useNavigate();
+
+  const [step, setStep] = useState<WizardStep>(0);
+  const [type, setType] = useState<'CUSTOMER' | 'STORE'>('CUSTOMER');
+  const [priority, setPriority] = useState<'URGENT' | 'NORMAL'>('NORMAL');
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [purpose, setPurpose] = useState('');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [productTitle, setProductTitle] = useState('');
+  const [productDescription, setProductDescription] = useState('');
+  const [karat, setKarat] = useState('۱۸');
+  const [sizeNote, setSizeNote] = useState('');
+  const [initialWeight, setInitialWeight] = useState('');
+  const [dueDate, setDueDate] = useState<string | undefined>(undefined);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const branch = useMemo(
+    () => state.branches.find((b) => b.id === currentUser?.branchId),
+    [state.branches, currentUser],
+  );
+  const canCreate = currentUser?.role === 'STORE' && !currentUser.isAdmin
+    || (currentUser?.role === 'STORE');
+
+  const validateStep0 = () => true;
+
+  const validateStep1 = () => {
+    const errs: Record<string, string> = {};
+    if (!title.trim()) errs.title = 'عنوان سفارش را بنویسید.';
+    if (type === 'CUSTOMER') {
+      if (!customerName.trim()) errs.customerName = 'نام مشتری برای سفارش مشتری الزامی است.';
+      const normalized = normalizePhone(customerPhone);
+      if (!isValidIranMobile(normalized)) errs.customerPhone = 'شمارهٔ موبایل مشتری باید به شکل 09xxxxxxxxx باشد.';
+    }
+    if (type === 'STORE' && !purpose.trim()) errs.purpose = 'هدف سفارش مغازه را بنویسید؛ مثلاً «تأمین جنس ویترین».';
+    if (!productTitle.trim()) errs.productTitle = 'نام محصول را بنویسید.';
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const submit = () => {
+    if (!validateStep1()) { setStep(1); return; }
+    const order = actions.createOrder({
+      type, priority,
+      title: title.trim(),
+      description: description.trim() || undefined,
+      purpose: type === 'STORE' ? purpose.trim() : undefined,
+      customerName: type === 'CUSTOMER' ? customerName.trim() : undefined,
+      customerPhone: type === 'CUSTOMER' ? customerPhone : undefined,
+      productTitle: productTitle.trim() || title.trim(),
+      productDescription: productDescription.trim() || undefined,
+      karat: karat.trim() || undefined,
+      sizeNote: sizeNote.trim() || undefined,
+      initialWeight: initialWeight ? Number(initialWeight) : undefined,
+      dueDate,
+    });
+    toast(`سفارش ${order.orderNumber} ثبت شد و برای بررسی کارگاه ارسال گردید`, 'success');
+    navigate(`/orders/${order.publicId}`);
+  };
+
+  if (currentUser?.isAdmin) {
+    return (
+      <div className="orders-page">
+        <div className="card">
+          <div className="card__body">
+            <h2 style={{ fontSize: 17 }}>ثبت سفارش برای مدیر مرکزی</h2>
+            <p className="text-muted" style={{ marginTop: 8, lineHeight: 2 }}>
+              در این نسخه، سفارش توسط شعبهٔ مغازه ثبت می‌شود و تحویل هم به همان شعبه انجام می‌گردد.
+              برای ثبت سفارش با حساب یکی از کاربران شعبه وارد شوید.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="orders-page">
+      <div className="page-heading">
+        <h1 className="page-heading__title">ثبت سفارش جدید</h1>
+        <span className="page-heading__count">ثبت‌کننده: {currentUser?.name} — {branch?.name}</span>
+        <span className="page-heading__spacer" />
+      </div>
+
+      <div className="order-form-wizard">
+        {/* گام‌ها */}
+        <div className="wizard-steps" data-testid="order-wizard-steps">
+          {STEP_TITLES.map((t, i) => (
+            <button
+              key={t}
+              className={`wizard-step ${step === i ? 'wizard-step--active' : ''} ${step > i ? 'wizard-step--done' : ''}`}
+              onClick={() => { if (i === 0 || validateStep1()) setStep(i as WizardStep); }}
+              disabled={i === 2}
+            >
+              <span className="wizard-step__num">{step > i ? <Check size={13} /> : faDigits(String(i + 1))}</span>
+              {t}
+            </button>
+          ))}
+          <div style={{ padding: '14px 16px', fontSize: 11.5, color: 'var(--ink-3)', lineHeight: 2.1 }}>
+            هر سفارش یک پروندهٔ مستقل می‌سازد؛ پس از ثبت، کارگاه برای بررسی و پذیرش اعلان دریافت می‌کند.
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card__header">
+            <Package size={16} style={{ color: 'var(--gold-strong)' }} />
+            <span className="card__title">{STEP_TITLES[step]}</span>
+          </div>
+          <div className="card__body">
+            <AnimatePresence mode="wait">
+              {/* گام ۱: نوع و فوریت */}
+              {step === 0 && (
+                <motion.div key="s0" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
+                  <div className="detail-section-title"><Tag size={14} /> نوع سفارش</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                    <button
+                      type="button"
+                      className={`type-option ${type === 'CUSTOMER' ? 'type-option--selected' : ''}`}
+                      onClick={() => setType('CUSTOMER')}
+                      id="order-type-customer"
+                      data-testid="order-type-customer"
+                    >
+                      <span className="type-option__title"><UserRound size={16} /> سفارش مشتری</span>
+                      <span className="type-option__desc">
+                        برای مشتری مشخص ثبت می‌شود. نام و شمارهٔ موبایل مشتری لازم است و
+                        پیگیری وضعیت از طریق ربات بله و تلگرام در دسترس او قرار می‌گیرد.
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`type-option ${type === 'STORE' ? 'type-option--selected' : ''}`}
+                      onClick={() => setType('STORE')}
+                      id="order-type-store"
+                      data-testid="order-type-store"
+                    >
+                      <span className="type-option__title"><Building2 size={16} /> سفارش مغازه</span>
+                      <span className="type-option__desc">
+                        کار داخلی شعبه، مانند تأمین جنس ویترین. مشتری ندارد و در ربات مشتری نمایش داده نمی‌شود.
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="detail-section-title" style={{ marginTop: 22 }}><FlameIcon /> فوریت</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                    <button
+                      type="button"
+                      className={`type-option ${priority === 'URGENT' ? 'type-option--selected' : ''}`}
+                      onClick={() => setPriority('URGENT')}
+                      id="order-priority-urgent"
+                      data-testid="order-priority-urgent"
+                    >
+                      <span className="type-option__title">⚡ فوری</span>
+                      <span className="type-option__desc">در صف کار بالاتر از سفارش‌های غیرفوری قرار می‌گیرد.</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`type-option ${priority === 'NORMAL' ? 'type-option--selected' : ''}`}
+                      onClick={() => setPriority('NORMAL')}
+                      id="order-priority-non-urgent"
+                      data-testid="order-priority-non-urgent"
+                    >
+                      <span className="type-option__title">◷ غیرفوری</span>
+                      <span className="type-option__desc">بسته به موعد تحویل در صف کار مرتب می‌شود.</span>
+                    </button>
+                  </div>
+
+                  <div className="detail-section-title" style={{ marginTop: 22 }}><Scale size={14} /> موعد تحویل (اختیاری)</div>
+                  <JalaliPicker value={dueDate} onChange={setDueDate} />
+                  <p className="form-field__hint">فوریت جایگزین موعد تحویل نیست؛ هر دو مفهوم جدا هستند.</p>
+
+                  <div style={{ marginTop: 26, display: 'flex', justifyContent: 'flex-start' }}>
+                    <button className="btn btn--primary" onClick={() => { validateStep0(); setStep(1); }}>
+                      مرحلهٔ بعد
+                      <ArrowLeft size={15} />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* گام ۲: مشخصات */}
+              {step === 1 && (
+                <motion.div key="s1" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
+                  {type === 'CUSTOMER' ? (
+                    <>
+                      <div className="detail-section-title"><UserRound size={14} /> اطلاعات مشتری</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 18 }}>
+                        <div className="login-form__field" style={{ marginBottom: 0 }}>
+                          <label className="login-form__label" htmlFor="order-customer-name">نام مشتری</label>
+                          <input
+                            id="order-customer-name"
+                            className={`form-field__control ${errors.customerName ? 'form-field__control--error' : ''}`}
+                            value={customerName}
+                            onChange={(e) => setCustomerName(e.target.value)}
+                            placeholder="مثلاً پریسا کاویانی"
+                            data-testid="order-customer-name"
+                            aria-describedby={errors.customerName ? 'order-customer-name-error' : undefined}
+                          />
+                          {errors.customerName && <p className="form-field__error" id="order-customer-name-error">{errors.customerName}</p>}
+                        </div>
+                        <div className="login-form__field" style={{ marginBottom: 0 }}>
+                          <label className="login-form__label" htmlFor="order-customer-phone">شمارهٔ موبایل مشتری</label>
+                          <input
+                            id="order-customer-phone"
+                            className={`form-field__control ${errors.customerPhone ? 'form-field__control--error' : ''}`}
+                            type="tel"
+                            dir="ltr"
+                            autoComplete="tel"
+                            value={customerPhone}
+                            onChange={(e) => setCustomerPhone(e.target.value)}
+                            placeholder="09121234567"
+                            data-testid="order-customer-phone"
+                            aria-describedby={errors.customerPhone ? 'order-customer-phone-error' : undefined}
+                          />
+                          {errors.customerPhone && <p className="form-field__error" id="order-customer-phone-error">{errors.customerPhone}</p>}
+                          <p className="form-field__hint">
+                            <Phone size={10} style={{ verticalAlign: 'middle' }} /> این شماره مبنای تطبیق مشتری در ربات است.
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="detail-section-title"><Building2 size={14} /> هدف سفارش مغازه</div>
+                      <div className="login-form__field" style={{ marginBottom: 18 }}>
+                        <label className="login-form__label" htmlFor="order-store-purpose">هدف</label>
+                        <input
+                          id="order-store-purpose"
+                          className={`form-field__control ${errors.purpose ? 'form-field__control--error' : ''}`}
+                          value={purpose}
+                          onChange={(e) => setPurpose(e.target.value)}
+                          placeholder="مثلاً تأمین جنس ویترین — فروش پیش از عید"
+                          data-testid="order-store-purpose"
+                        />
+                        {errors.purpose && <p className="form-field__error" id="order-store-purpose-error">{errors.purpose}</p>}
+                      </div>
+                    </>
+                  )}
+
+                  <div className="detail-section-title"><Gem size={14} /> عنوان و توضیحات سفارش</div>
+                  <div className="login-form__field">
+                    <label className="login-form__label" htmlFor="order-title">عنوان</label>
+                    <input
+                      id="order-title"
+                      className={`form-field__control ${errors.title ? 'form-field__control--error' : ''}`}
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="مثلاً انگشتر میناکاری آبی لاجوردی با پلاک طلایی"
+                      data-testid="order-title"
+                    />
+                    {errors.title && <p className="form-field__error">{errors.title}</p>}
+                  </div>
+                  <div className="login-form__field">
+                    <label className="login-form__label" htmlFor="order-description">توضیحات (اختیاری)</label>
+                    <textarea
+                      id="order-description"
+                      className="form-field__control"
+                      rows={3}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="انتظار مشتری، سبک نقش، رنگ مینه و…"
+                      data-testid="order-description"
+                    />
+                  </div>
+
+                  <div className="detail-section-title"><Gem size={14} /> مشخصات محصول</div>
+                  <div className="login-form__field">
+                    <label className="login-form__label" htmlFor="order-product-description">نام محصول</label>
+                    <input
+                      id="order-product-description"
+                      className={`form-field__control ${errors.productTitle ? 'form-field__control--error' : ''}`}
+                      value={productTitle}
+                      onChange={(e) => setProductTitle(e.target.value)}
+                      placeholder="مثلاً انگشتر میناکاری آبی لاجوردی"
+                      data-testid="order-product-description"
+                    />
+                    {errors.productTitle && <p className="form-field__error">{errors.productTitle}</p>}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                    <div className="login-form__field">
+                      <label className="login-form__label" htmlFor="order-karat">عیار</label>
+                      <select id="order-karat" className="form-field__control" value={karat} onChange={(e) => setKarat(e.target.value)}>
+                        <option value="۱۸">۱۸ عیار</option>
+                        <option value="۲۰">۲۰ عیار</option>
+                        <option value="۲۱">۲۱ عیار</option>
+                        <option value="پوشش طلا روی مفرغ">پوشش طلا روی مفرغ</option>
+                      </select>
+                    </div>
+                    <div className="login-form__field">
+                      <label className="login-form__label" htmlFor="order-size">اندازه (اختیاری)</label>
+                      <input id="order-size" className="form-field__control" value={sizeNote} onChange={(e) => setSizeNote(e.target.value)} placeholder="مثلاً اندازهٔ ۵۴" />
+                    </div>
+                  </div>
+                  <div className="login-form__field">
+                    <label className="login-form__label" htmlFor="order-initial-weight">وزن اولیه برآوردی (گرم)</label>
+                    <input
+                      id="order-initial-weight"
+                      className="form-field__control"
+                      type="number"
+                      dir="ltr"
+                      min="0"
+                      step="0.1"
+                      value={initialWeight}
+                      onChange={(e) => setInitialWeight(e.target.value)}
+                      placeholder="مثلاً 11.5"
+                      data-testid="order-initial-weight"
+                    />
+                    <p className="form-field__hint">وزن نهایی پس از تولید جداگانه ثبت می‌شود و اختلاف نمایش داده خواهد شد.</p>
+                  </div>
+
+                  <div style={{ marginTop: 26, display: 'flex', gap: 10 }}>
+                    <button className="btn btn--ghost" onClick={() => setStep(0)}>
+                      <ArrowRight size={15} />
+                      مرحلهٔ قبل
+                    </button>
+                    <button className="btn btn--primary" onClick={() => { if (validateStep1()) setStep(2); }}>
+                      بازبینی نهایی
+                      <ArrowLeft size={15} />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* گام ۳: بازبینی */}
+              {step === 2 && (
+                <motion.div key="s2" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                    <div className="measurement-card">
+                      <div className="measurement-card__label">نوع سفارش</div>
+                      <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>
+                        {type === 'CUSTOMER' ? 'سفارش مشتری' : 'سفارش مغازه'}
+                      </div>
+                    </div>
+                    <div className="measurement-card">
+                      <div className="measurement-card__label">فوریت</div>
+                      <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{PRIORITY_LABEL[priority]}</div>
+                    </div>
+                    <div className="measurement-card">
+                      <div className="measurement-card__label">موعد تحویل</div>
+                      <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{dueDate ? fmtJalali(new Date(dueDate)) : 'ثبت نشده'}</div>
+                    </div>
+                    {type === 'CUSTOMER' && (
+                      <div className="measurement-card">
+                        <div className="measurement-card__label">مشتری</div>
+                        <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{customerName}</div>
+                        <div className="measurement-card__by" style={{ direction: 'ltr' }}>{customerPhone}</div>
+                      </div>
+                    )}
+                    {type === 'STORE' && (
+                      <div className="measurement-card">
+                        <div className="measurement-card__label">هدف</div>
+                        <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{purpose}</div>
+                      </div>
+                    )}
+                    <div className="measurement-card">
+                      <div className="measurement-card__label">محصول</div>
+                      <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{productTitle || title}</div>
+                      <div className="measurement-card__by">عیار {karat}{sizeNote ? ` · ${sizeNote}` : ''}{initialWeight ? ` · وزن اولیه ${faWeight(Number(initialWeight))}` : ''}</div>
+                    </div>
+                    <div className="measurement-card">
+                      <div className="measurement-card__label">تحویل به</div>
+                      <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{branch?.name}</div>
+                      <div className="measurement-card__by">سفارش به شعبهٔ ثبت‌کننده تحویل می‌شود</div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: 26, display: 'flex', gap: 10 }}>
+                    <button className="btn btn--ghost" onClick={() => setStep(1)}>
+                      <ArrowRight size={15} />
+                      ویرایش
+                    </button>
+                    <button
+                      className="btn btn--gold btn--lg"
+                      onClick={submit}
+                      id="order-submit-button"
+                      data-testid="order-submit-button"
+                    >
+                      <CheckCircle2 size={17} />
+                      ثبت نهایی و ارسال به کارگاه
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FlameIcon() {
+  return <span style={{ display: 'inline-flex' }}>⚡</span>;
+}
