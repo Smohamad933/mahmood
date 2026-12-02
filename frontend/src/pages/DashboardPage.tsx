@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  AlertTriangle, Archive, ChevronLeft, Clock3, Flame, Gem, Hammer,
-  Inbox, PackageCheck, PenTool, ShieldCheck, Sparkles, Stamp,
+  Archive, ChevronLeft, Clock3, Flame, Gem, Hammer,
+  Mail, PackageCheck, PenTool, ShieldCheck, Sparkles,
 } from 'lucide-react';
 import type { Order } from '../lib/types';
 import { queueSort, useStore, visibleOrders, branchById, userById } from '../lib/store';
-import { Avatar, CountdownRing, EmptyState, PriorityBadge, StatusBadge } from '../components/ui';
+import { ActionOrderCard } from '../components/ActionOrderCard';
+import { Avatar, EmptyState } from '../components/ui';
 import { faNum, faWeight } from '../lib/fa';
 import { fmtClock, fmtJalali, greeting, relTime } from '../lib/jalali';
 import { EVENT_LABEL, STATUS_META } from '../lib/statuses';
@@ -72,36 +73,40 @@ export function DashboardPage() {
 
   const myActions = useMemo(() => {
     if (!currentUser) return [];
-    const items: { order: Order; kind: string; title: string; sub: string; tone: 'danger' | 'gold' | 'info' }[] = [];
+    const items: {
+      order: Order; title: string; timeText: string; subLine?: string;
+      ring?: { sentAt: string; escalated?: boolean };
+    }[] = [];
     const isWorkshop = currentUser.role === 'WORKSHOP';
+    const hoursSince = (iso: string) => Math.max(1, Math.floor((Date.now() - Date.parse(iso)) / 3600000));
 
     for (const o of queue) {
       if (isWorkshop) {
         if (o.status === 'AWAITING_WORKSHOP_REVIEW') {
-          items.push({ order: o, kind: 'review', title: 'بررسی و پذیرش سفارش', sub: `${o.orderNumber} — ${branchById(state, o.originBranchId)?.name}`, tone: 'info' });
+          items.push({ order: o, title: 'بررسی و پذیرش سفارش', timeText: `ثبت ${relTime(o.createdAt)}`, subLine: branchById(state, o.originBranchId)?.name });
         } else if (o.status === 'DESIGN_REVISION_REQUESTED') {
-          items.push({ order: o, kind: 'revision', title: 'اصلاح طرح و ارسال نسخهٔ جدید', sub: `${o.orderNumber} — بازخورد شعبه ثبت شده است`, tone: 'gold' });
+          items.push({ order: o, title: 'اصلاح طرح و ارسال نسخهٔ جدید', timeText: `بازخورد شعبه از ${relTime(o.updatedAt)}`, subLine: branchById(state, o.originBranchId)?.name });
         } else if (o.status === 'DESIGN_IN_PROGRESS') {
-          items.push({ order: o, kind: 'design', title: 'ارسال طرح برای تأیید شعبه', sub: `${o.orderNumber} — در حال طراحی`, tone: 'gold' });
+          items.push({ order: o, title: 'ارسال طرح برای تأیید شعبه', timeText: `در حال طراحی از ${relTime(o.updatedAt)}`, subLine: branchById(state, o.originBranchId)?.name });
         } else if (o.status === 'READY_TO_SHIP') {
-          items.push({ order: o, kind: 'ship', title: 'ثبت ارسال به شعبه', sub: `${o.orderNumber} — محصول آماده است`, tone: 'info' });
+          items.push({ order: o, title: 'ثبت ارسال به شعبهٔ ثبت‌کننده', timeText: `آماده از ${relTime(o.updatedAt)}`, subLine: branchById(state, o.originBranchId)?.name });
         }
       } else {
         if (o.status === 'AWAITING_STORE_DESIGN_APPROVAL') {
           const sentAt = designDeadline(o);
           const overdue = sentAt ? Date.parse(sentAt) + 24 * 3600_000 < Date.now() : false;
           items.push({
-            order: o, kind: 'approval',
+            order: o,
             title: overdue ? 'تأیید معوق — ارجاع‌شده به مدیر شعبه' : 'بررسی و تأیید طرح',
-            sub: `${o.orderNumber} — مهلت ۲۴ ساعت از زمان ارسال طرح`,
-            tone: overdue ? 'danger' : 'gold',
+            timeText: sentAt ? `${faNum(hoursSince(sentAt))} ساعت از ارسال طرح` : 'در انتظار طرح',
+            ring: sentAt ? { sentAt, escalated: overdue } : undefined,
           });
         } else if (o.status === 'SHIPPED') {
-          items.push({ order: o, kind: 'receipt', title: 'تأیید دریافت سفارش', sub: `${o.orderNumber} — از کارگاه ارسال شده است`, tone: 'info' });
+          items.push({ order: o, title: 'تأیید دریافت سفارش', timeText: `ارسال ${relTime(o.shippedAt ?? o.updatedAt)}`, subLine: 'از کارگاه ارسال شده است' });
         } else if (o.status === 'RECEIVED') {
-          items.push({ order: o, kind: 'complete', title: 'تکمیل و آرشیو سفارش', sub: `${o.orderNumber} — دریافت تأیید شده است`, tone: 'gold' });
+          items.push({ order: o, title: 'تکمیل و آرشیو سفارش', timeText: `دریافت ${relTime(o.receivedAt ?? o.updatedAt)}`, subLine: 'دریافت تأیید شده است' });
         } else if (o.status === 'WAITING_FOR_STORE_INFO') {
-          items.push({ order: o, kind: 'info', title: 'ارسال اطلاعات تکمیلی به کارگاه', sub: `${o.orderNumber} — کارگاه منتظر است`, tone: 'info' });
+          items.push({ order: o, title: 'ارسال اطلاعات تکمیلی به کارگاه', timeText: `کارگاه منتظر — ${relTime(o.updatedAt)}`, subLine: branchById(state, o.originBranchId)?.name });
         }
       }
       if (items.length >= 6) break;
@@ -203,8 +208,8 @@ export function DashboardPage() {
           {/* اقدام‌های لازم */}
           <div className="card" data-testid="dashboard-alerts">
             <div className="card__header">
-              <Inbox size={16} style={{ color: 'var(--gold-strong)' }} />
-              <span className="card__title">نیازمند اقدام شما</span>
+              <Mail size={16} style={{ color: 'var(--gold-strong)' }} />
+              <span className="card__title">نیازهای اقدام شما</span>
               <span className="card__spacer" />
               <span className="card__hint">به ترتیب صف کار</span>
             </div>
@@ -213,38 +218,20 @@ export function DashboardPage() {
                 <EmptyState icon={PackageCheck} title="همه‌چیز مرتب است" text="فعلاً موردی برای اقدام شما نیست. سفارش‌های فعال را از صف کار پیگیری کنید." />
               ) : (
                 <div className="action-list">
-                  {myActions.map(({ order, title, sub, tone }) => {
-                    const sentAt = designDeadline(order);
-                    const escalated = order.status === 'AWAITING_STORE_DESIGN_APPROVAL'
-                      && sentAt !== null && Date.parse(sentAt) + 24 * 3600_000 < Date.now();
-                    return (
-                      <button
-                        key={order.publicId + title}
-                        className="action-card"
-                        onClick={() => navigate(`/orders/${order.publicId}`)}
-                        data-testid={`dashboard-action-${order.publicId}`}
-                      >
-                        {order.status === 'AWAITING_STORE_DESIGN_APPROVAL' && sentAt ? (
-                          <CountdownRing sentAt={sentAt} escalated={escalated} />
-                        ) : (
-                          <span
-                            className={`action-card__icon action-card__icon--${tone}`}
-                          >
-                            {tone === 'danger' ? <AlertTriangle size={18} /> : tone === 'gold' ? <Stamp size={18} /> : <Clock3 size={18} />}
-                          </span>
-                        )}
-                        <span style={{ flex: 1, minWidth: 0 }}>
-                          <span className="action-card__title">{title}</span>
-                          <span className="action-card__sub" style={{ display: 'block' }}>{sub}</span>
-                        </span>
-                        <span className="action-card__side">
-                          {order.priority === 'URGENT' && <PriorityBadge priority="URGENT" />}
-                          <StatusBadge status={order.status} size="sm" />
-                          <ChevronLeft size={15} />
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {myActions.map(({ order, title, timeText, subLine, ring }) => (
+                    <ActionOrderCard
+                      key={order.publicId + title}
+                      title={title}
+                      orderNumber={order.orderNumber}
+                      timeText={timeText}
+                      subLine={subLine}
+                      status={order.status}
+                      priority={order.priority}
+                      ring={ring}
+                      onClick={() => navigate(`/orders/${order.publicId}`)}
+                      testId={`dashboard-action-${order.publicId}`}
+                    />
+                  ))}
                 </div>
               )}
             </div>
@@ -268,30 +255,22 @@ export function DashboardPage() {
                 <div className="stack--tight stack">
                   {queue.slice(0, 6).map((o) => {
                     const branch = branchById(state, o.originBranchId);
-                    const product = o.product?.title;
+                    const sentAt = designDeadline(o);
+                    const escalated = o.status === 'AWAITING_STORE_DESIGN_APPROVAL'
+                      && sentAt !== null && Date.parse(sentAt) + 24 * 3600_000 < Date.now();
                     return (
-                      <button
+                      <ActionOrderCard
                         key={o.publicId}
-                        className={`order-card ${o.priority === 'URGENT' ? 'order-card--urgent' : ''}`}
+                        title={o.title}
+                        orderNumber={o.orderNumber}
+                        timeText={`ثبت ${relTime(o.createdAt)}`}
+                        subLine={[branch?.name, o.product?.productType, o.customer ? `مشتری: ${o.customer.name}` : null].filter(Boolean).join(' · ')}
+                        status={o.status}
+                        priority={o.priority}
+                        ring={o.status === 'AWAITING_STORE_DESIGN_APPROVAL' && sentAt ? { sentAt, escalated } : undefined}
                         onClick={() => navigate(`/orders/${o.publicId}`)}
-                        data-testid={`dashboard-order-${o.publicId}`}
-                      >
-                        <div className="order-card__main">
-                          <div className="order-card__top">
-                            <span className="order-card__number">{o.orderNumber}</span>
-                            <PriorityBadge priority={o.priority} />
-                            <StatusBadge status={o.status} size="sm" />
-                            {o.product?.productType && <span className="chip chip--gold">{o.product.productType}</span>}
-                          </div>
-                          <div className="order-card__title">{o.title}</div>
-                          <div className="order-card__meta">
-                            <span className="order-card__meta-item">{branch?.name}</span>
-                            <span className="order-card__meta-item">{product}</span>
-                            {o.customer && <span className="order-card__meta-item">مشتری: {o.customer.name}</span>}
-                            <span className="order-card__meta-item">به‌روزرسانی {relTime(o.updatedAt)}</span>
-                          </div>
-                        </div>
-                      </button>
+                        testId={`dashboard-order-${o.publicId}`}
+                      />
                     );
                   })}
                 </div>

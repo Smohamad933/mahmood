@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { Order, OrderStatus } from '../lib/types';
 import { branchById, queueSort, useStore, visibleOrders } from '../lib/store';
+import { ActionOrderCard } from '../components/ActionOrderCard';
 import { EmptyState, PriorityBadge, StatusBadge } from '../components/ui';
 import { faNum } from '../lib/fa';
 import { fmtJalali, fmtJalaliShort, relTime } from '../lib/jalali';
@@ -83,41 +84,27 @@ export function OrdersPage() {
     const branch = branchById(state, o.originBranchId);
     const workshop = branchById(state, o.workshopId);
     const latestDesign = [...o.designs].sort((a, b) => b.versionNo - a.versionNo)[0];
+    const escalated = o.status === 'AWAITING_STORE_DESIGN_APPROVAL'
+      && latestDesign && Date.parse(latestDesign.submittedAt) + 24 * 3600_000 < Date.now();
     return (
-      <button
-        className={`order-card ${o.priority === 'URGENT' ? 'order-card--urgent' : ''}`}
+      <ActionOrderCard
+        title={o.title}
+        orderNumber={o.orderNumber}
+        timeText={`ثبت ${relTime(o.createdAt)}${o.dueDate ? ` · موعد: ${fmtJalaliShort(o.dueDate)}` : ''}`}
+        subLine={[
+          o.product?.productType,
+          o.product?.title,
+          `${branch?.name ?? ''}${workshop ? ` ← ${workshop.name}` : ''}`,
+          o.customer ? `مشتری: ${o.customer.name}` : TYPE_LABEL[o.type],
+        ].filter(Boolean).join(' · ')}
+        status={o.status}
+        priority={o.priority}
+        ring={o.status === 'AWAITING_STORE_DESIGN_APPROVAL' && latestDesign
+          ? { sentAt: latestDesign.submittedAt, escalated }
+          : undefined}
         onClick={() => navigate(`/orders/${o.publicId}`)}
-        data-testid={`order-card-${o.publicId}`}
-      >
-        {latestDesign?.imageUrl && (
-          <img
-            src={latestDesign.imageUrl}
-            alt=""
-            style={{ width: 76, height: 76, borderRadius: 14, objectFit: 'cover', flexShrink: 0, border: '1px solid var(--line)' }}
-            loading="lazy"
-          />
-        )}
-        <div className="order-card__main">
-          <div className="order-card__top">
-            <span className="order-card__number">{o.orderNumber}</span>
-            <PriorityBadge priority={o.priority} />
-            <StatusBadge status={o.status} size="sm" />
-            <span className="chip">{TYPE_LABEL[o.type]}</span>
-            {o.product?.productType && <span className="chip chip--gold">{o.product.productType}</span>}
-          </div>
-          <div className="order-card__title">{o.title}</div>
-          <div className="order-card__meta">
-            <span className="order-card__meta-item"><Gem size={12} /> {o.product?.title}</span>
-            <span className="order-card__meta-item">{branch?.name}{workshop ? ` ← ${workshop.name}` : ''}</span>
-            {o.customer && <span className="order-card__meta-item">مشتری: {o.customer.name}</span>}
-            <span className="order-card__meta-item">ثبت {relTime(o.createdAt)}</span>
-            {o.dueDate && <span className="order-card__meta-item">موعد: {fmtJalali(o.dueDate)}</span>}
-          </div>
-        </div>
-        <div className="order-card__side">
-          <ChevronLeft size={16} style={{ color: 'var(--ink-3)' }} />
-        </div>
-      </button>
+        testId={`order-card-${o.publicId}`}
+      />
     );
   };
 
