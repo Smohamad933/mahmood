@@ -1698,28 +1698,29 @@ body {
   display: flex; align-items: center; gap: 14px;
   width: 100%;
   text-align: start;
-  background: linear-gradient(180deg, #fffdf9 0%, #fbf4e2 100%);
-  border: 1px solid #efe4c8;
-  border-radius: 20px;
-  padding: 14px 18px;
+  background: linear-gradient(180deg, #fdf7e6 0%, #f7ecd2 100%);
+  border: 1px solid #f1e3bd;
+  border-radius: 22px;
+  padding: 16px 20px;
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(34, 27, 18, 0.04), 0 6px 18px rgba(181, 137, 43, 0.09);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 .need-card:hover {
-  border-color: #dfc992;
-  box-shadow: 0 12px 28px rgba(181, 137, 43, 0.15);
-  transform: translateY(-1px);
+  border-color: #e2cd97;
+  box-shadow: 0 3px 8px rgba(34, 27, 18, 0.06), 0 16px 34px rgba(181, 137, 43, 0.2);
+  transform: translateY(-2px);
 }
 .need-card__main { flex: 1; min-width: 0; }
 .need-card__title {
   display: block;
-  font-size: 14px; font-weight: 800; color: var(--ink);
+  font-size: 14.5px; font-weight: 800; color: var(--ink);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .need-card__meta {
   display: flex; align-items: center; gap: 7px;
-  margin-top: 5px;
-  font-size: 11px; color: var(--ink-3);
+  margin-top: 6px;
+  font-size: 11.5px; color: var(--ink-2);
 }
 .need-card__meta-number {
   direction: ltr;
@@ -1750,6 +1751,15 @@ body {
 .need-card__circle--teal { background: #e2f1ee; color: #14907c; border-color: #b5dbd4; }
 .need-card__circle--ink { background: #efece6; color: #6b6257; border-color: #d6cfc2; }
 .need-card__chevron { color: var(--ink-3); flex-shrink: 0; }
+
+/* حلقهٔ شمارش داخل کارت اقدام — دیسک سفید مثل مکاپ */
+.need-card .countdown-ring {
+  background: #fffdf6;
+  border: 1px solid #f1e3bd;
+  border-radius: 50%;
+}
+
+.action-list { gap: 12px; }
 
 @media (max-width: 860px) {
   .need-card { padding: 12px 14px; gap: 10px; }
