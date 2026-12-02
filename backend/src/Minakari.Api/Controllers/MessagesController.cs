@@ -7,7 +7,7 @@ using Minakari.Api.Modules.Orders;
 namespace Minakari.Api.Controllers;
 
 public record PostMessageRequest(string? Body, string? TicketPublicId, string Kind = "TEXT", int? DurationSeconds = null);
-public record CreateTicketRequest(string Subject, string AssigneeSide, string? RelatedStatus);
+public record CreateTicketRequest(string Subject, string AssigneeSide, string? RelatedStatus, string? Description = null);
 
 /// <summary>پیام‌ها و تیکت‌های سفارش (بخش ۹ و ۱۷ سند).</summary>
 [ApiController]
@@ -34,7 +34,7 @@ public class MessagesController(ChatService chat, CurrentUserProvider currentUse
         var side = Enum.TryParse<MembershipRole>(request.AssigneeSide, ignoreCase: true, out var s)
             ? s : MembershipRole.Store;
 
-        var ticket = await chat.CreateTicketAsync(user, orderPublicId, request.Subject, side, request.RelatedStatus, ct);
+        var ticket = await chat.CreateTicketAsync(user, orderPublicId, request.Subject, side, request.RelatedStatus, request.Description, ct);
         return Ok(new { publicId = ticket.PublicId, status = ticket.Status.ToString() });
     }
 

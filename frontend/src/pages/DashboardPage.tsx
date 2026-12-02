@@ -265,6 +265,7 @@ export function DashboardPage() {
                             <span className="order-card__number">{o.orderNumber}</span>
                             <PriorityBadge priority={o.priority} />
                             <StatusBadge status={o.status} size="sm" />
+                            {o.product?.productType && <span className="chip chip--gold">{o.product.productType}</span>}
                           </div>
                           <div className="order-card__title">{o.title}</div>
                           <div className="order-card__meta">

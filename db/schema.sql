@@ -148,6 +148,7 @@ CREATE TABLE order_products (
   public_id     CHAR(26)        NOT NULL,
   order_id      BIGINT UNSIGNED NOT NULL,
   title         VARCHAR(160)    NOT NULL,
+  product_type  VARCHAR(40)     NULL,                 -- انگشتر/گردن‌آویز/گوشواره/دستبند/ساعت/ست/…
   description   TEXT            NULL,
   karat         VARCHAR(16)     NULL,                 -- عیار
   stone_note    VARCHAR(160)    NULL,
@@ -261,6 +262,7 @@ CREATE TABLE tickets (
   public_id       CHAR(26)        NOT NULL,
   order_id        BIGINT UNSIGNED NOT NULL,
   subject         VARCHAR(160)    NOT NULL,
+  description     VARCHAR(500)    NULL,                 -- توضیحات تیکت؛ ویس به‌صورت پیام پیوست تیکت ثبت می‌شود
   related_stage   VARCHAR(40)     NULL,                 -- کلید وضعیت مرتبط
   status          VARCHAR(16)     NOT NULL DEFAULT 'OPEN',  -- OPEN / ANSWERED / CLOSED
   created_by_user_id BIGINT UNSIGNED NOT NULL,

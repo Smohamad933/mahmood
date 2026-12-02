@@ -133,6 +133,8 @@ public class OrderProduct
     public long OrderId { get; set; }
     public Order Order { get; set; } = null!;
     public string Title { get; set; } = null!;
+    /// <summary>نوع محصول: انگشتر، گردن‌آویز، گوشواره، دستبند، ساعت، ست کامل و…</summary>
+    public string? ProductType { get; set; }
     public string? Description { get; set; }
     public string? Karat { get; set; }
     public string? StoneNote { get; set; }
@@ -231,6 +233,8 @@ public class Ticket
     public long OrderId { get; set; }
     public Order Order { get; set; } = null!;
     public string Subject { get; set; } = null!;
+    /// <summary>توضیحات تیکت؛ ویس ضبط‌شده به‌صورت Message با TicketId پیوست می‌شود.</summary>
+    public string? Description { get; set; }
     public string? RelatedStatus { get; set; }
     public TicketStatus Status { get; set; } = TicketStatus.Open;
     public long CreatedByUserId { get; set; }

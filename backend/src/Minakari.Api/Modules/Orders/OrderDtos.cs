@@ -19,6 +19,8 @@ public class CreateOrderRequest
     /// <summary>شمارهٔ مشتری — برای سفارش مشتری الزامی است.</summary>
     public string? CustomerPhone { get; set; }
     public string? ProductTitle { get; set; }
+    /// <summary>نوع محصول: انگشتر، گردن‌آویز، گوشواره، دستبند، ساعت، ست کامل و…</summary>
+    public string? ProductType { get; set; }
     public string? ProductDescription { get; set; }
     public string? Karat { get; set; }
     public string? SizeNote { get; set; }
@@ -82,6 +84,7 @@ public class OrderProductDto
 {
     public string PublicId { get; set; } = null!;
     public string Title { get; set; } = null!;
+    public string? ProductType { get; set; }
     public string? Description { get; set; }
     public string? Karat { get; set; }
     public string? SizeNote { get; set; }

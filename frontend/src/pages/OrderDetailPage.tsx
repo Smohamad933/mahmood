@@ -34,7 +34,7 @@ const TABS: { key: TabKey; label: string; icon: React.ComponentType<{ size?: num
   { key: 'history', label: 'تاریخچه', icon: Clock3 },
 ];
 
-const DEMO_DESIGN_IMAGES = ['/img/design-v2.jpg', '/img/design-v1.jpg', '/img/product-ring.jpg', '/img/product-necklace.jpg', '/img/product-earrings.jpg'];
+const DEMO_DESIGN_IMAGES = ['/img/design-v2.jpg', '/img/design-v1.jpg', '/img/product-ring.jpg', '/img/product-necklace.jpg', '/img/product-earrings.jpg', '/img/product-watch.jpg', '/img/product-bracelet.jpg'];
 const DEMO_VOICE_CLIPS = ['/voice/msg-workshop-1.mp3', '/voice/msg-workshop-2.mp3'];
 
 export function OrderDetailPage() {
@@ -394,7 +394,7 @@ function isTerminalLike(s: OrderStatus) {
 function OverviewTab({
   order, escalated, remaining, onLightbox,
 }: {
-  order: { publicId: string; orderNumber: string; type: string; title: string; description?: string; purpose?: string; customer?: { name: string; phone: string }; createdAt: string; dueDate?: string; product: { title: string; description?: string; karat?: string; sizeNote?: string }; measurements: { id: string; kind: 'INITIAL' | 'FINAL'; value: number; unit: string; note?: string; byId: string; at: string }[]; shippedAt?: string; receivedAt?: string; completedAt?: string; status: OrderStatus; originBranchId: string; workshopId: string; createdById: string; designs: { imageUrl?: string; versionNo: number }[] };
+  order: { publicId: string; orderNumber: string; type: string; title: string; description?: string; purpose?: string; customer?: { name: string; phone: string }; createdAt: string; dueDate?: string; product: { title: string; productType?: string; description?: string; karat?: string; sizeNote?: string }; measurements: { id: string; kind: 'INITIAL' | 'FINAL'; value: number; unit: string; note?: string; byId: string; at: string }[]; shippedAt?: string; receivedAt?: string; completedAt?: string; status: OrderStatus; originBranchId: string; workshopId: string; createdById: string; designs: { imageUrl?: string; versionNo: number }[] };
   escalated: boolean;
   remaining: string | null;
   onLightbox: (url: string) => void;
@@ -479,6 +479,7 @@ function OverviewTab({
                 <div style={{ fontWeight: 800, fontSize: 15 }}>{order.product.title}</div>
                 {order.product.description && <p style={{ marginTop: 8, fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 2.1 }}>{order.product.description}</p>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                  {order.product.productType && <span className="chip chip--gold">{order.product.productType}</span>}
                   {order.product.karat && <span className="chip chip--gold">عیار {order.product.karat}</span>}
                   {order.product.sizeNote && <span className="chip">{order.product.sizeNote}</span>}
                 </div>
@@ -989,11 +990,47 @@ function ChatTab({ order }: { order: { publicId: string; messages: { id: string;
 // تب تیکت‌ها
 // =====================================================================
 
-function TicketsTab({ order }: { order: { publicId: string; tickets: { id: string; publicId: string; subject: string; assigneeSide: 'STORE' | 'WORKSHOP'; relatedStatus?: OrderStatus; status: 'OPEN' | 'ANSWERED' | 'CLOSED'; byId: string; createdAt: string }[]; status: OrderStatus } }) {
+function TicketsTab({ order }: { order: { publicId: string; tickets: { id: string; publicId: string; subject: string; description?: string; voice?: { audioUrl: string; durationSeconds: number }; assigneeSide: 'STORE' | 'WORKSHOP'; relatedStatus?: OrderStatus; status: 'OPEN' | 'ANSWERED' | 'CLOSED'; byId: string; createdAt: string }[]; status: OrderStatus } }) {
   const { state, actions } = useStore();
   const [open, setOpen] = useState(false);
   const [subject, setSubject] = useState('');
+  const [description, setDescription] = useState('');
   const [side, setSide] = useState<'STORE' | 'WORKSHOP'>('WORKSHOP');
+  const [recording, setRecording] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [voice, setVoice] = useState<{ audioUrl: string; durationSeconds: number } | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const startRecording = () => {
+    setRecording(true);
+    setRecSeconds(0);
+    timerRef.current = window.setInterval(() => setRecSeconds((s) => s + 1), 1000);
+  };
+
+  const stopRecording = (keep: boolean) => {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    setRecording(false);
+    if (keep && recSeconds >= 1) {
+      const clip = DEMO_VOICE_CLIPS[Math.floor(Math.random() * DEMO_VOICE_CLIPS.length)];
+      setVoice({ audioUrl: clip, durationSeconds: Math.max(1, recSeconds) });
+      toast('ویس روی تیکت ضبط شد', 'success');
+    }
+    setRecSeconds(0);
+  };
+
+  const openModal = () => {
+    setSubject('');
+    setDescription('');
+    setVoice(null);
+    setRecording(false);
+    setOpen(true);
+  };
+
+  const submitTicket = () => {
+    actions.createTicket(order.publicId, subject.trim(), side, order.status, description.trim() || undefined, voice ?? undefined);
+    setOpen(false);
+    toast('تیکت با توضیحات ثبت شد', 'success');
+  };
 
   return (
     <div className="order-detail-grid">
@@ -1002,22 +1039,30 @@ function TicketsTab({ order }: { order: { publicId: string; tickets: { id: strin
           <History size={16} style={{ color: 'var(--gold-strong)' }} />
           <span className="card__title">تیکت‌های پیگیری سفارش</span>
           <span className="card__spacer" />
-          <button className="btn btn--gold btn--sm" onClick={() => { setSubject(''); setOpen(true); }} data-testid="ticket-create-button">
+          <button className="btn btn--gold btn--sm" onClick={openModal} data-testid="ticket-create-button">
             <SquarePen size={13} />
             تیکت جدید
           </button>
         </div>
         <div className="card__body card__body--flush" style={{ padding: 14 }}>
           {order.tickets.length === 0 ? (
-            <EmptyState icon={History} title="تیکتی ثبت نشده است" text="برای سؤال طراحی یا اصلاح در مرحلهٔ ساخت، تیکت مستقل ثبت کنید." />
+            <EmptyState icon={History} title="تیکتی ثبت نشده است" text="برای سؤال طراحی یا اصلاح در مرحلهٔ ساخت، تیکت مستقل با موضوع و توضیحات ثبت کنید." />
           ) : (
             <div className="stack stack--tight">
               {order.tickets.map((t) => {
                 const creator = userById(state, t.byId);
                 return (
                   <div key={t.id} className={`order-ticket ${t.status === 'OPEN' ? 'order-ticket--open' : ''}`} data-testid={`order-ticket-${t.id}`}>
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div className="order-ticket__subject">{t.subject}</div>
+                      {t.description && (
+                        <div className="order-ticket__description">{t.description}</div>
+                      )}
+                      {t.voice && (
+                        <div className="order-ticket__voice">
+                          <VoicePlayer audioUrl={t.voice.audioUrl} durationSeconds={t.voice.durationSeconds} />
+                        </div>
+                      )}
                       <div className="order-ticket__meta">
                         {creator?.name} · {fmtJalaliTime(t.createdAt)} · پاسخ‌گو: {t.assigneeSide === 'WORKSHOP' ? 'کارگاه' : 'مغازه'}
                         {t.relatedStatus && ` · مرحله: ${STATUS_META[t.relatedStatus].label}`}
@@ -1043,16 +1088,14 @@ function TicketsTab({ order }: { order: { publicId: string; tickets: { id: strin
         open={open}
         onClose={() => setOpen(false)}
         title="ثبت تیکت پیگیری"
+        wide
         footer={
           <>
             <button
               className="btn btn--gold"
-              disabled={!subject.trim()}
-              onClick={() => {
-                actions.createTicket(order.publicId, subject.trim(), side, order.status);
-                setOpen(false);
-                toast('تیکت ثبت شد', 'success');
-              }}
+              disabled={!subject.trim() || (!description.trim() && !voice) || recording}
+              onClick={submitTicket}
+              data-testid="ticket-submit-button"
             >
               ثبت تیکت
             </button>
@@ -1060,9 +1103,55 @@ function TicketsTab({ order }: { order: { publicId: string; tickets: { id: strin
           </>
         }
       >
-        <label className="login-form__label" htmlFor="ticket-subject">موضوع</label>
-        <input id="ticket-subject" className="form-field__control" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="مثلاً تغییر رنگ مینه در مرحلهٔ ساخت" />
-        <div className="detail-section-title" style={{ marginTop: 16 }}>طرف پاسخ‌گو</div>
+        <label className="login-form__label" htmlFor="ticket-subject">موضوع تیکت</label>
+        <input
+          id="ticket-subject"
+          className="form-field__control"
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder="مثلاً تغییر رنگ مینه در مرحلهٔ ساخت"
+          data-testid="ticket-subject-input"
+        />
+
+        <div style={{ marginTop: 16 }}>
+          <label className="login-form__label" htmlFor="ticket-description">توضیحات تیکت</label>
+          <textarea
+            id="ticket-description"
+            className="form-field__control"
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="شرح کامل موضوع، انتظار شما از طرف پاسخ‌گو و…"
+            data-testid="ticket-description-input"
+          />
+          <p className="form-field__hint">توضیحات الزامی است، یا می‌توانید به‌جای آن ویس ضبط کنید.</p>
+        </div>
+
+        {/* ویس روی تیکت */}
+        <div className="detail-section-title" style={{ marginTop: 18 }}>ویس روی تیکت (اختیاری)</div>
+        {recording ? (
+          <div className="composer-recording">
+            <span className="composer-recording__dot" />
+            در حال ضبط ویس تیکت — {faNum(recSeconds)} ثانیه
+            <span style={{ flex: 1 }} />
+            <button className="btn btn--ghost btn--sm" onClick={() => stopRecording(false)}>لغو ضبط</button>
+            <button className="btn btn--gold btn--sm" onClick={() => stopRecording(true)} data-testid="ticket-voice-stop-button">پایان ضبط</button>
+          </div>
+        ) : voice ? (
+          <div className="order-ticket__voice" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 12, padding: '8px 12px' }}>
+            <VoicePlayer audioUrl={voice.audioUrl} durationSeconds={voice.durationSeconds} />
+            <button className="btn btn--ghost btn--sm" style={{ marginTop: 8 }} onClick={() => setVoice(null)}>
+              حذف ویس
+            </button>
+          </div>
+        ) : (
+          <button className="composer-row__tool" style={{ width: 'auto', padding: '0 16px', height: 42, display: 'inline-flex', alignItems: 'center', gap: 8 }} onClick={startRecording} data-testid="ticket-voice-record-button">
+            <Mic size={16} />
+            ضبط ویس روی تیکت
+          </button>
+        )}
+
+        <div className="detail-section-title" style={{ marginTop: 18 }}>طرف پاسخ‌گو</div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button className={`type-option ${side === 'WORKSHOP' ? 'type-option--selected' : ''}`} style={{ flex: 1 }} onClick={() => setSide('WORKSHOP')}>
             <span className="type-option__title">کارگاه</span>

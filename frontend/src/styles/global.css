@@ -1120,6 +1120,11 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 .order-ticket:hover { border-color: var(--gold); background: var(--gold-soft); }
 .order-ticket--open { border-color: #ecd6a7; }
 .order-ticket__subject { font-size: 13px; font-weight: 700; }
+.order-ticket__description {
+  font-size: 12px; color: var(--ink-2);
+  margin-top: 6px; line-height: 2;
+}
+.order-ticket__voice { margin-top: 8px; }
 .order-ticket__meta { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
 
 /* ارسال */

@@ -22,6 +22,12 @@ type WizardStep = 0 | 1 | 2;
 
 const STEP_TITLES = ['نوع و فوریت', 'مشخصات سفارش', 'بازبینی و ثبت'];
 
+/** انواع محصول طلای میناکاری — سفارشی هم قابل انتخاب است */
+const PRODUCT_TYPES = [
+  'انگشتر', 'گردن‌آویز', 'گوشواره', 'دستبند', 'ساعت میناکاری',
+  'ست کامل', 'پلاک و تابلو', 'سفارشی دیگر',
+];
+
 export function OrderCreatePage() {
   const { state, currentUser, actions } = useStore();
   const navigate = useNavigate();
@@ -35,6 +41,7 @@ export function OrderCreatePage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [productTitle, setProductTitle] = useState('');
+  const [productType, setProductType] = useState('انگشتر');
   const [productDescription, setProductDescription] = useState('');
   const [karat, setKarat] = useState('۱۸');
   const [sizeNote, setSizeNote] = useState('');
@@ -75,6 +82,7 @@ export function OrderCreatePage() {
       customerName: type === 'CUSTOMER' ? customerName.trim() : undefined,
       customerPhone: type === 'CUSTOMER' ? customerPhone : undefined,
       productTitle: productTitle.trim() || title.trim(),
+      productType,
       productDescription: productDescription.trim() || undefined,
       karat: karat.trim() || undefined,
       sizeNote: sizeNote.trim() || undefined,
@@ -291,13 +299,26 @@ export function OrderCreatePage() {
 
                   <div className="detail-section-title"><Gem size={14} /> مشخصات محصول</div>
                   <div className="login-form__field">
+                    <label className="login-form__label" htmlFor="order-product-type">نوع محصول</label>
+                    <select
+                      id="order-product-type"
+                      className="form-field__control"
+                      value={productType}
+                      onChange={(e) => setProductType(e.target.value)}
+                      data-testid="order-product-type"
+                    >
+                      {PRODUCT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                    <p className="form-field__hint">هر محصول طلای میناکاری — انگشتر، گردن‌آویز، ساعت و هر سفارش دیگری که شعبه لازم دارد.</p>
+                  </div>
+                  <div className="login-form__field">
                     <label className="login-form__label" htmlFor="order-product-description">نام محصول</label>
                     <input
                       id="order-product-description"
                       className={`form-field__control ${errors.productTitle ? 'form-field__control--error' : ''}`}
                       value={productTitle}
                       onChange={(e) => setProductTitle(e.target.value)}
-                      placeholder="مثلاً انگشتر میناکاری آبی لاجوردی"
+                      placeholder={`مثلاً ${productType} میناکاری با نقش گل و بوته`}
                       data-testid="order-product-description"
                     />
                     {errors.productTitle && <p className="form-field__error">{errors.productTitle}</p>}
@@ -381,7 +402,7 @@ export function OrderCreatePage() {
                     <div className="measurement-card">
                       <div className="measurement-card__label">محصول</div>
                       <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{productTitle || title}</div>
-                      <div className="measurement-card__by">عیار {karat}{sizeNote ? ` · ${sizeNote}` : ''}{initialWeight ? ` · وزن اولیه ${faWeight(Number(initialWeight))}` : ''}</div>
+                      <div className="measurement-card__by">{productType} · عیار {karat}{sizeNote ? ` · ${sizeNote}` : ''}{initialWeight ? ` · وزن اولیه ${faWeight(Number(initialWeight))}` : ''}</div>
                     </div>
                     <div className="measurement-card">
                       <div className="measurement-card__label">تحویل به</div>

@@ -53,6 +53,8 @@ export interface CustomerInfo {
 
 export interface ProductSpec {
   title: string;
+  /** نوع محصول: انگشتر، گردن‌آویز، گوشواره، دستبند، ساعت میناکاری، ست کامل، پلاک و… */
+  productType?: string;
   description?: string;
   karat?: string;
   sizeNote?: string;
@@ -122,6 +124,10 @@ export interface Ticket {
   id: string;
   publicId: string;
   subject: string;
+  /** توضیحات تیکت (متن پیگیری) */
+  description?: string;
+  /** ویس ضبط‌شده روی تیکت */
+  voice?: { audioUrl: string; durationSeconds: number };
   assigneeSide: Role;
   relatedStatus?: OrderStatus;
   status: 'OPEN' | 'ANSWERED' | 'CLOSED';

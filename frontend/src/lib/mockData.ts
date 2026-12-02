@@ -8,7 +8,7 @@ import type {
 // شمارهٔ خوانای سفارش، زمان ISO-8601 UTC.
 // =====================================================================
 
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 
 /** ساعت‌ها پیش از حالا به‌صورت ISO UTC — دادهٔ دمو همیشه تازه به نظر می‌رسد */
 const h = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
@@ -25,8 +25,7 @@ export const USERS: DemoUser[] = [
   { id: 'u-sara', publicId: '01JUSERSARA00000000000000000A', name: 'سارا محمدی', phone: '09121234567', role: 'STORE', branchId: 'loc-valiasr', isBranchManager: true, jobTitle: 'مدیر شعبهٔ ولیعصر', hue: 340 },
   { id: 'u-reza', publicId: '01JUSERREZA000000000000000000B', name: 'رضا کریمی', phone: '09193334455', role: 'STORE', branchId: 'loc-valiasr', jobTitle: 'کارمند شعبهٔ ولیعصر', hue: 210 },
   { id: 'u-negar', publicId: '01JUSERNEGAR00000000000000000C', name: 'نگار احمدی', phone: '09125558899', role: 'STORE', branchId: 'loc-mirdamad', isBranchManager: true, jobTitle: 'مدیر شعبهٔ میرداماد', hue: 280 },
-  { id: 'u-maryam', publicId: '01JUSERMARYAM0000000000000000D', name: 'مریم حسینی', phone: '09127776655', role: 'WORKSHOP', branchId: 'loc-workshop', jobTitle: 'مسئول کارگاه', hue: 160 },
-  { id: 'u-ali', publicId: '01JUSERALI00000000000000000000E', name: 'علی رضایی', phone: '09351112233', role: 'WORKSHOP', branchId: 'loc-workshop', jobTitle: 'استادکار طراحی و ساخت', hue: 20 },
+  { id: 'u-ali', publicId: '01JUSERALI00000000000000000000E', name: 'علی رضایی', phone: '09351112233', role: 'WORKSHOP', branchId: 'loc-workshop', jobTitle: 'کارگاه میناکاری — طراحی و ساخت', hue: 20 },
 ];
 
 let seq = 41;
@@ -122,6 +121,7 @@ export function buildSeedOrders(): Order[] {
     dueDate: new Date(Date.now() + 4 * 86400_000).toISOString(),
     product: {
       title: 'انگشتر میناکاری آبی لاجوردی',
+      productType: 'انگشتر',
       description: 'مینهٔ دکمه‌ای به قطر ۱۶ میلی‌متر، حاشیهٔ طلای ۱۸ عیار، نقش گل و بوته',
       karat: '۱۸',
       sizeNote: 'اندازهٔ ۵۴',
@@ -181,6 +181,7 @@ export function buildSeedOrders(): Order[] {
     dueDate: new Date(Date.now() + 6 * 86400_000).toISOString(),
     product: {
       title: 'گردن‌آویز میناکاری فیروزه‌ای',
+      productType: 'گردن‌آویز',
       description: 'پلاک مینا با نقش سرو، زنجیر طلای ۱۸ عیار به طول ۴۵ سانتی‌متر',
       karat: '۱۸',
       sizeNote: 'زنجیر ۴۵ سانتی‌متر',
@@ -190,7 +191,7 @@ export function buildSeedOrders(): Order[] {
     ],
     events: [
       evt('ORDER_CREATED', h(20), 'u-negar', undefined, 'AWAITING_WORKSHOP_REVIEW'),
-      evt('WORKSHOP_ACCEPTED', h(18), 'u-maryam', 'AWAITING_WORKSHOP_REVIEW', 'DESIGN_IN_PROGRESS'),
+      evt('WORKSHOP_ACCEPTED', h(18), 'u-ali', 'AWAITING_WORKSHOP_REVIEW', 'DESIGN_IN_PROGRESS'),
       evt('DESIGN_SUBMITTED', h(9), 'u-ali', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
     ],
     designs: [{
@@ -222,6 +223,7 @@ export function buildSeedOrders(): Order[] {
     dueDate: new Date(Date.now() + 5 * 86400_000).toISOString(),
     product: {
       title: 'گوشوارهٔ میناکاری سفید و فیروزه',
+      productType: 'گوشواره',
       description: 'آویز مینا به طول ۳۰ میلی‌متر با مروارید پرورشی کوچک',
       karat: '۱۸',
       sizeNote: 'آویز ۳۰ میلی‌متر',
@@ -254,6 +256,7 @@ export function buildSeedOrders(): Order[] {
     dueDate: new Date(Date.now() + 2 * 86400_000).toISOString(),
     product: {
       title: 'انگشتر مردانهٔ میناکاری مشکی',
+      productType: 'انگشتر',
       description: 'قطر مینه ۲۰ میلی‌متر، عقیق یمنی',
       karat: '۱۸',
       sizeNote: 'اندازهٔ ۶۲',
@@ -281,6 +284,8 @@ export function buildSeedOrders(): Order[] {
     ],
     tickets: [{
       id: 't4', publicId: ulid(), subject: 'اختلاف وزن اولیه و نهایی', assigneeSide: 'STORE',
+      description: 'وزن نهایی ۰٫۶۵ گرم کمتر از برآورد اولیه است. لطفاً با مشتری هماهنگ کنید که محاسبهٔ اجرت بر مبنای وزن نهایی انجام شود.',
+      voice: { audioUrl: '/voice/msg-workshop-2.mp3', durationSeconds: 10 },
       relatedStatus: 'IN_PRODUCTION', status: 'ANSWERED', byId: 'u-negar', createdAt: h(10),
     }],
   }));
@@ -301,23 +306,24 @@ export function buildSeedOrders(): Order[] {
     updatedAt: h(8),
     product: {
       title: 'دستبند میناکاری (۶ عدد)',
+      productType: 'دستبند',
       description: 'طرح گل‌های هفت‌رنگ، رنگ‌بندی متنوع',
       karat: 'پوشش طلا روی مفرغ',
     },
     events: [
       evt('ORDER_CREATED', h(120), 'u-sara', undefined, 'AWAITING_WORKSHOP_REVIEW'),
-      evt('WORKSHOP_ACCEPTED', h(115), 'u-maryam', 'AWAITING_WORKSHOP_REVIEW', 'DESIGN_IN_PROGRESS'),
-      evt('DESIGN_SUBMITTED', h(100), 'u-maryam', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
+      evt('WORKSHOP_ACCEPTED', h(115), 'u-ali', 'AWAITING_WORKSHOP_REVIEW', 'DESIGN_IN_PROGRESS'),
+      evt('DESIGN_SUBMITTED', h(100), 'u-ali', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
       evt('DESIGN_APPROVED', h(96), 'u-sara', 'AWAITING_STORE_DESIGN_APPROVAL', 'IN_PRODUCTION', { versionNo: 1 }),
-      evt('READY_TO_SHIP', h(8), 'u-maryam', 'IN_PRODUCTION', 'READY_TO_SHIP'),
+      evt('READY_TO_SHIP', h(8), 'u-ali', 'IN_PRODUCTION', 'READY_TO_SHIP'),
     ],
     designs: [{
-      id: 'd5v1', publicId: ulid(), versionNo: 1, imageUrl: '/img/product-earrings.jpg',
-      submittedById: 'u-maryam', submittedAt: h(100), note: 'نمونهٔ رنگ‌بندی',
+      id: 'd5v1', publicId: ulid(), versionNo: 1, imageUrl: '/img/product-bracelet.jpg',
+      submittedById: 'u-ali', submittedAt: h(100), note: 'نمونهٔ رنگ‌بندی',
       approvals: [{ id: 'ap5', action: 'APPROVED', byId: 'u-sara', at: h(96) }],
     }],
     messages: [
-      msg('u-maryam', 'TEXT', h(8), { body: 'شش عدد دستبند آماده شد؛ هر وقت پیک بفرستید بسته‌بندی می‌کنیم.' }),
+      msg('u-ali', 'TEXT', h(8), { body: 'شش عدد دستبند آماده شد؛ هر وقت پیک بفرستید بسته‌بندی می‌کنیم.' }),
     ],
   }));
 
@@ -335,7 +341,8 @@ export function buildSeedOrders(): Order[] {
     createdAt: h(150),
     updatedAt: h(5),
     dueDate: h(-20),
-    product: { title: 'گوشوارهٔ حلقه‌ای میناکاری آبی', karat: '۱۸', sizeNote: 'قطر ۲۵ میلی‌متر' },
+    product: { title: 'گوشوارهٔ حلقه‌ای میناکاری آبی',
+      productType: 'گوشواره', karat: '۱۸', sizeNote: 'قطر ۲۵ میلی‌متر' },
     measurements: [
       { id: 'w6a', publicId: ulid(), kind: 'INITIAL', value: 5.4, unit: 'گرم', byId: 'u-ali', at: h(140) },
       { id: 'w6b', publicId: ulid(), kind: 'FINAL', value: 5.25, unit: 'گرم', byId: 'u-ali', at: h(12) },
@@ -347,7 +354,7 @@ export function buildSeedOrders(): Order[] {
       evt('DESIGN_SUBMITTED', h(135), 'u-ali', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
       evt('DESIGN_APPROVED', h(132), 'u-reza', 'AWAITING_STORE_DESIGN_APPROVAL', 'IN_PRODUCTION', { versionNo: 1 }),
       evt('READY_TO_SHIP', h(12), 'u-ali', 'IN_PRODUCTION', 'READY_TO_SHIP'),
-      evt('SHIPPED', h(5), 'u-maryam', 'READY_TO_SHIP', 'SHIPPED'),
+      evt('SHIPPED', h(5), 'u-ali', 'READY_TO_SHIP', 'SHIPPED'),
     ],
     designs: [{
       id: 'd6v1', publicId: ulid(), versionNo: 1, imageUrl: '/img/product-earrings.jpg',
@@ -355,7 +362,7 @@ export function buildSeedOrders(): Order[] {
       approvals: [{ id: 'ap6', action: 'APPROVED', byId: 'u-reza', at: h(132) }],
     }],
     messages: [
-      msg('u-maryam', 'TEXT', h(5), { body: 'بسته با پیک سپیدار ارسال شد؛ کد رهگیری در برگهٔ ارسال ثبت است.' }),
+      msg('u-ali', 'TEXT', h(5), { body: 'بسته با پیک سپیدار ارسال شد؛ کد رهگیری در برگهٔ ارسال ثبت است.' }),
     ],
   }));
 
@@ -372,7 +379,8 @@ export function buildSeedOrders(): Order[] {
     createdById: 'u-negar',
     createdAt: h(220),
     updatedAt: h(72),
-    product: { title: 'گردن‌آویز میناکاری سبز', karat: '۱۸' },
+    product: { title: 'گردن‌آویز میناکاری سبز',
+      productType: 'گردن‌آویز', karat: '۱۸' },
     measurements: [
       { id: 'w7a', publicId: ulid(), kind: 'INITIAL', value: 6.0, unit: 'گرم', byId: 'u-ali', at: h(200) },
       { id: 'w7b', publicId: ulid(), kind: 'FINAL', value: 6.15, unit: 'گرم', byId: 'u-ali', at: h(90) },
@@ -385,7 +393,7 @@ export function buildSeedOrders(): Order[] {
       evt('DESIGN_SUBMITTED', h(180), 'u-ali', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
       evt('DESIGN_APPROVED', h(170), 'u-negar', 'AWAITING_STORE_DESIGN_APPROVAL', 'IN_PRODUCTION', { versionNo: 1 }),
       evt('READY_TO_SHIP', h(100), 'u-ali', 'IN_PRODUCTION', 'READY_TO_SHIP'),
-      evt('SHIPPED', h(90), 'u-maryam', 'READY_TO_SHIP', 'SHIPPED'),
+      evt('SHIPPED', h(90), 'u-ali', 'READY_TO_SHIP', 'SHIPPED'),
       evt('RECEIPT_CONFIRMED', h(76), 'u-negar', 'SHIPPED', 'RECEIVED'),
       evt('ORDER_COMPLETED', h(72), 'u-negar', 'RECEIVED', 'COMPLETED'),
     ],
@@ -414,7 +422,8 @@ export function buildSeedOrders(): Order[] {
     createdAt: h(60),
     updatedAt: h(6),
     dueDate: new Date(Date.now() + 7 * 86400_000).toISOString(),
-    product: { title: 'انگشتر میناکاری دو رنگ', karat: '۱۸', sizeNote: 'اندازهٔ ۵۰' },
+    product: { title: 'انگشتر میناکاری دو رنگ',
+      productType: 'انگشتر', karat: '۱۸', sizeNote: 'اندازهٔ ۵۰' },
     measurements: [{ id: 'w8', publicId: ulid(), kind: 'INITIAL', value: 9.0, unit: 'گرم', byId: 'u-reza', at: h(58) }],
     events: [
       evt('ORDER_CREATED', h(60), 'u-sara', undefined, 'AWAITING_WORKSHOP_REVIEW'),
@@ -432,6 +441,7 @@ export function buildSeedOrders(): Order[] {
     ],
     tickets: [{
       id: 't8', publicId: ulid(), subject: 'تغییر رنگ مینه — نیاز به تأیید مجدد مشتری', assigneeSide: 'WORKSHOP',
+      description: 'مشتری هنوز بین لاجوردی و سفید مردد است. تا زمانی که جواب قطعی نیامده، رندر سفید را آماده کنید.',
       relatedStatus: 'DESIGN_REVISION_REQUESTED', status: 'OPEN', byId: 'u-sara', createdAt: h(6),
     }],
   }));
@@ -449,13 +459,14 @@ export function buildSeedOrders(): Order[] {
     createdById: 'u-negar',
     createdAt: h(50),
     updatedAt: h(30),
-    product: { title: 'پلاک میناکاری کوچک (۱۰ عدد)', description: 'نقش و رنگ‌بندی مطابق نمونهٔ تصویری' },
+    product: { title: 'پلاک میناکاری کوچک (۱۰ عدد)',
+      productType: 'پلاک و تابلو', description: 'نقش و رنگ‌بندی مطابق نمونهٔ تصویری' },
     events: [
       evt('ORDER_CREATED', h(50), 'u-negar', undefined, 'AWAITING_WORKSHOP_REVIEW'),
-      evt('STORE_INFO_REQUESTED', h(32), 'u-maryam', 'AWAITING_WORKSHOP_REVIEW', 'WAITING_FOR_STORE_INFO', { note: 'تصویر نمونه و ابعاد دقیق پلاک‌ها لازم است' }),
+      evt('STORE_INFO_REQUESTED', h(32), 'u-ali', 'AWAITING_WORKSHOP_REVIEW', 'WAITING_FOR_STORE_INFO', { note: 'تصویر نمونه و ابعاد دقیق پلاک‌ها لازم است' }),
     ],
     messages: [
-      msg('u-maryam', 'TEXT', h(32), { body: 'لطفاً تصویر نمونه‌ای که مشتری دیده و ابعاد دقیق پلاک‌ها را بفرستید.' }),
+      msg('u-ali', 'TEXT', h(32), { body: 'لطفاً تصویر نمونه‌ای که مشتری دیده و ابعاد دقیق پلاک‌ها را بفرستید.' }),
     ],
   }));
 
@@ -472,7 +483,8 @@ export function buildSeedOrders(): Order[] {
     createdById: 'u-reza',
     createdAt: h(170),
     updatedAt: h(3),
-    product: { title: 'انگشتر میناکاری نارنجی کویر', karat: '۱۸' },
+    product: { title: 'انگشتر میناکاری نارنجی کویر',
+      productType: 'انگشتر', karat: '۱۸' },
     measurements: [
       { id: 'w10a', publicId: ulid(), kind: 'INITIAL', value: 10.0, unit: 'گرم', byId: 'u-ali', at: h(160) },
       { id: 'w10b', publicId: ulid(), kind: 'FINAL', value: 10.4, unit: 'گرم', byId: 'u-ali', at: h(20) },
@@ -484,7 +496,7 @@ export function buildSeedOrders(): Order[] {
       evt('DESIGN_SUBMITTED', h(150), 'u-ali', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
       evt('DESIGN_APPROVED', h(148), 'u-reza', 'AWAITING_STORE_DESIGN_APPROVAL', 'IN_PRODUCTION', { versionNo: 1 }),
       evt('READY_TO_SHIP', h(30), 'u-ali', 'IN_PRODUCTION', 'READY_TO_SHIP'),
-      evt('SHIPPED', h(26), 'u-maryam', 'READY_TO_SHIP', 'SHIPPED'),
+      evt('SHIPPED', h(26), 'u-ali', 'READY_TO_SHIP', 'SHIPPED'),
       evt('RECEIPT_CONFIRMED', h(3), 'u-reza', 'SHIPPED', 'RECEIVED'),
     ],
     designs: [{
@@ -511,14 +523,14 @@ export function buildSeedOrders(): Order[] {
     createdById: 'u-negar',
     createdAt: h(140),
     updatedAt: h(120),
-    product: { title: 'سرویس کامل میناکاری چهار تکه' },
+    product: { title: 'سرویس کامل میناکاری چهار تکه', productType: 'ست کامل' },
     rejectReason: 'ظرفیت کارگاه برای سرویس چهار تکه در مهلت ده روز تکمیل است؛ پیشنهاد می‌شود مهلت به سه هفته تغییر کند.',
     events: [
       evt('ORDER_CREATED', h(140), 'u-negar', undefined, 'AWAITING_WORKSHOP_REVIEW'),
-      evt('ORDER_REJECTED', h(120), 'u-maryam', 'AWAITING_WORKSHOP_REVIEW', 'REJECTED'),
+      evt('ORDER_REJECTED', h(120), 'u-ali', 'AWAITING_WORKSHOP_REVIEW', 'REJECTED'),
     ],
     messages: [
-      msg('u-maryam', 'TEXT', h(120), { body: 'متأسفانه در این مهلت نمی‌توانیم سرویس کامل بسازیم. با افزایش مهلت در خدمتیم.' }),
+      msg('u-ali', 'TEXT', h(120), { body: 'متأسفانه در این مهلت نمی‌توانیم سرویس کامل بسازیم. با افزایش مهلت در خدمتیم.' }),
     ],
   }));
 
@@ -535,7 +547,7 @@ export function buildSeedOrders(): Order[] {
     createdById: 'u-reza',
     createdAt: h(200),
     updatedAt: h(150),
-    product: { title: 'دستبند میناکاری مردانه' },
+    product: { title: 'دستبند میناکاری مردانه', productType: 'دستبند' },
     cancelReason: 'مشتری از سفارش منصرف شد؛ قبل از آغاز طراحی لغو شد.',
     events: [
       evt('ORDER_CREATED', h(200), 'u-reza', undefined, 'AWAITING_WORKSHOP_REVIEW'),
@@ -557,7 +569,8 @@ export function buildSeedOrders(): Order[] {
     createdAt: h(26),
     updatedAt: h(20),
     dueDate: new Date(Date.now() + 8 * 86400_000).toISOString(),
-    product: { title: 'گردن‌آویز میناکاری لاجوردی', karat: '۱۸' },
+    product: { title: 'گردن‌آویز میناکاری لاجوردی',
+      productType: 'گردن‌آویز', karat: '۱۸' },
     measurements: [{ id: 'w13', publicId: ulid(), kind: 'INITIAL', value: 6.8, unit: 'گرم', byId: 'u-ali', at: h(21) }],
     events: [
       evt('ORDER_CREATED', h(26), 'u-negar', undefined, 'AWAITING_WORKSHOP_REVIEW'),
@@ -583,21 +596,56 @@ export function buildSeedOrders(): Order[] {
     createdAt: h(70),
     updatedAt: h(12),
     dueDate: new Date(Date.now() + 1 * 86400_000).toISOString(),
-    product: { title: 'آویز کوچک میناکاری (۱۲ عدد)', description: 'رنگ‌بندی گرم؛ ابعاد ۲۰ تا ۲۵ میلی‌متر' },
-    measurements: [{ id: 'w14', publicId: ulid(), kind: 'INITIAL', value: 30.0, unit: 'گرم', byId: 'u-maryam', at: h(60) }],
+    product: { title: 'آویز کوچک میناکاری (۱۲ عدد)',
+      productType: 'گردن‌آویز', description: 'رنگ‌بندی گرم؛ ابعاد ۲۰ تا ۲۵ میلی‌متر' },
+    measurements: [{ id: 'w14', publicId: ulid(), kind: 'INITIAL', value: 30.0, unit: 'گرم', byId: 'u-ali', at: h(60) }],
     events: [
       evt('ORDER_CREATED', h(70), 'u-sara', undefined, 'AWAITING_WORKSHOP_REVIEW'),
-      evt('WORKSHOP_ACCEPTED', h(66), 'u-maryam', 'AWAITING_WORKSHOP_REVIEW', 'DESIGN_IN_PROGRESS'),
-      evt('DESIGN_SUBMITTED', h(55), 'u-maryam', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
+      evt('WORKSHOP_ACCEPTED', h(66), 'u-ali', 'AWAITING_WORKSHOP_REVIEW', 'DESIGN_IN_PROGRESS'),
+      evt('DESIGN_SUBMITTED', h(55), 'u-ali', 'DESIGN_IN_PROGRESS', 'AWAITING_STORE_DESIGN_APPROVAL', { versionNo: 1 }),
       evt('DESIGN_APPROVED', h(52), 'u-sara', 'AWAITING_STORE_DESIGN_APPROVAL', 'IN_PRODUCTION', { versionNo: 1 }),
     ],
     designs: [{
       id: 'd14v1', publicId: ulid(), versionNo: 1, imageUrl: '/img/product-earrings.jpg',
-      submittedById: 'u-maryam', submittedAt: h(55),
+      submittedById: 'u-ali', submittedAt: h(55),
       approvals: [{ id: 'ap14', action: 'APPROVED', byId: 'u-sara', at: h(52) }],
     }],
     messages: [
       msg('u-sara', 'TEXT', h(12), { body: 'فردا کمپین شروع می‌شود؛ لطفاً اوضاع را جدی بگیریم ⏰' }),
+    ],
+  }));
+
+  // ---------------------------------------------------------------
+  // ۱۵) ساعت میناکاری — تازه ثبت شده (تنوع محصول: ساعت)
+  // ---------------------------------------------------------------
+  orders.push(buildOrder({
+    orderNumber: orderNumber(),
+    type: 'CUSTOMER',
+    status: 'AWAITING_WORKSHOP_REVIEW',
+    title: 'ساعت میناکاری با صفحهٔ لاجوردی و نقش گل‌های طلایی',
+    description: 'صفحهٔ ساعت میناکاری دست‌ساز با بند چرم طبیعی؛ هدیه برای پدر مشتری.',
+    customer: { id: 'c15', name: 'فرزاد مقدم', phone: '09124445566' },
+    originBranchId: 'loc-mirdamad',
+    createdById: 'u-negar',
+    createdAt: h(4),
+    updatedAt: h(4),
+    dueDate: new Date(Date.now() + 9 * 86400_000).toISOString(),
+    product: {
+      title: 'ساعت میناکاری صفحهٔ لاجوردی',
+      description: 'قطر صفحه ۴۰ میلی‌متر، مکانیزم کوارتز، بند چرم',
+      productType: 'ساعت میناکاری',
+      karat: '۱۸',
+      sizeNote: 'صفحهٔ ۴۰ میلی‌متر',
+    },
+    measurements: [
+      { id: 'w15', publicId: ulid(), kind: 'INITIAL', value: 18.5, unit: 'گرم', byId: 'u-negar', at: h(4), note: 'برآورد مغازه' },
+    ],
+    events: [
+      evt('ORDER_CREATED', h(4), 'u-negar', undefined, 'AWAITING_WORKSHOP_REVIEW'),
+    ],
+    messages: [
+      msg('u-negar', 'IMAGE', h(4), { imageUrl: '/img/product-watch.jpg', body: 'نمونهٔ مشابهی که مشتری دید؛ صفحه لاجوردی با نقش گل.' }),
+      msg('u-negar', 'TEXT', h(3), { body: 'ممنون؛ فقط لطفاً بند چرم قهوه‌ای تیره باشد.' }),
     ],
   }));
 
@@ -624,7 +672,7 @@ export function buildSeedNotifications(orders: Order[]): AppNotification[] {
   };
 
   const o1 = orders[0], o2 = orders[1], o3 = orders[2], o4 = orders[3],
-    o6 = orders[5], o8 = orders[7];
+    o6 = orders[5], o8 = orders[7], o15 = orders[14];
 
   // o1: ارجاع تأیید معوق به مدیر شعبهٔ ولیعصر
   add('u-sara', o1, 'DESIGN_APPROVAL_ESCALATED', 'تأیید معوق به شما ارجاع شد',
@@ -633,8 +681,6 @@ export function buildSeedNotifications(orders: Order[]): AppNotification[] {
   add('u-negar', o2, 'DESIGN_SUBMITTED_NOTIFY_STORE', 'طرح جدید در انتظار تأیید',
     'طرح گردن‌آویز میناکاری برای تأیید ارسال شد. مهلت پاسخ ۲۴ ساعت.', h(9));
   // o3: سفارش جدید برای کارگاه
-  add('u-maryam', o3, 'ORDER_CREATED_NOTIFY_WORKSHOP', 'سفارش جدید ثبت شد',
-    'سفارش گوشوارهٔ میناکاری از گالری ولیعصر برای بررسی کارگاه ثبت شد.', h(2));
   add('u-ali', o3, 'ORDER_CREATED_NOTIFY_WORKSHOP', 'سفارش جدید ثبت شد',
     'سفارش گوشوارهٔ میناکاری از گالری ولیعصر برای بررسی کارگاه ثبت شد.', h(2));
   // o4: تیکت پاسخ‌داده‌شده
@@ -646,11 +692,12 @@ export function buildSeedNotifications(orders: Order[]): AppNotification[] {
   // o8: درخواست اصلاح به کارگاه
   add('u-ali', o8, 'DESIGN_REVISION_NOTIFY_WORKSHOP', 'درخواست اصلاح طرح',
     'طرح انگشتر دو رنگ برای اصلاح برگشت داده شد.', h(6));
-  add('u-maryam', o8, 'DESIGN_REVISION_NOTIFY_WORKSHOP', 'درخواست اصلاح طرح',
-    'طرح انگشتر دو رنگ برای اصلاح برگشت داده شد.', h(6));
   // مدیریتی: خلاصهٔ ارجاع برای مدیر مرکزی
   add('u-admin', o1, 'DESIGN_APPROVAL_ESCALATED', 'گزارش ارجاع تأیید معوق',
     'یک تأیید طراحی پس از ۲۴ ساعت به مدیر شعبهٔ ولیعصر ارجاع شد.', h(6));
+  // o15: سفارش ساعت جدید برای کارگاه
+  add('u-ali', o15, 'ORDER_CREATED_NOTIFY_WORKSHOP', 'سفارش جدید ثبت شد',
+    'سفارش ساعت میناکاری از گالری میرداماد برای بررسی کارگاه ثبت شد.', h(4));
 
   return n;
 }

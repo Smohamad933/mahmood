@@ -103,6 +103,7 @@ export function OrdersPage() {
             <PriorityBadge priority={o.priority} />
             <StatusBadge status={o.status} size="sm" />
             <span className="chip">{TYPE_LABEL[o.type]}</span>
+            {o.product?.productType && <span className="chip chip--gold">{o.product.productType}</span>}
           </div>
           <div className="order-card__title">{o.title}</div>
           <div className="order-card__meta">

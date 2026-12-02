@@ -208,7 +208,7 @@ public class OrdersController(OrderService orders, ChatService chat, CurrentUser
         o.CancelReason,
         product = o.Product is null ? null : new
         {
-            o.Product.PublicId, o.Product.Title, o.Product.Description, o.Product.Karat, o.Product.SizeNote
+            o.Product.PublicId, o.Product.Title, o.Product.ProductType, o.Product.Description, o.Product.Karat, o.Product.SizeNote
         },
         measurements = o.Measurements.Select(m => new
         {

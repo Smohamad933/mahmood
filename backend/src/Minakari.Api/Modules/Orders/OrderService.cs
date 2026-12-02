@@ -145,6 +145,7 @@ public class OrderService(
             PublicId = UlidGenerator.NewId(now),
             OrderId = order.Id,
             Title = (request.ProductTitle ?? request.Title).Trim(),
+            ProductType = request.ProductType,
             Description = request.ProductDescription,
             Karat = request.Karat,
             SizeNote = request.SizeNote,

@@ -62,6 +62,7 @@ export interface CreateOrderInput {
   customerName?: string;
   customerPhone?: string;
   productTitle: string;
+  productType?: string;
   productDescription?: string;
   karat?: string;
   sizeNote?: string;
@@ -88,7 +89,14 @@ export interface StoreActions {
   completeOrder: (publicId: string) => void;
   addMeasurement: (publicId: string, kind: 'INITIAL' | 'FINAL', value: number, unit?: string, note?: string) => void;
   postMessage: (publicId: string, message: Partial<Order['messages'][number]> & { kind: Order['messages'][number]['kind'] }) => void;
-  createTicket: (publicId: string, subject: string, assigneeSide: 'STORE' | 'WORKSHOP', relatedStatus?: OrderStatus) => void;
+  createTicket: (
+    publicId: string,
+    subject: string,
+    assigneeSide: 'STORE' | 'WORKSHOP',
+    relatedStatus?: OrderStatus,
+    description?: string,
+    voice?: { audioUrl: string; durationSeconds: number },
+  ) => void;
   closeTicket: (orderPublicId: string, ticketId: string) => void;
   markAllNotificationsRead: () => void;
   markNotificationRead: (id: string) => void;
@@ -193,6 +201,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           dueDate: input.dueDate,
           product: {
             title: input.productTitle.trim(),
+            productType: input.productType,
             description: input.productDescription,
             karat: input.karat,
             sizeNote: input.sizeNote,
@@ -474,7 +483,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }));
     }),
 
-    createTicket: (publicId, subject, assigneeSide, relatedStatus) => setState((s) => {
+    createTicket: (publicId, subject, assigneeSide, relatedStatus, description, voice) => setState((s) => {
       const user = s.users.find((u) => u.id === s.currentUserId)!;
       return patchOrder(s, publicId, (o) => ({
         ...o,
@@ -482,6 +491,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           id: `t-${Date.now()}`,
           publicId: `01JTICKET${String(Date.now())}`.padEnd(26, '0'),
           subject: subject.trim(),
+          description: description?.trim() || undefined,
+          voice,
           assigneeSide,
           relatedStatus,
           status: 'OPEN',

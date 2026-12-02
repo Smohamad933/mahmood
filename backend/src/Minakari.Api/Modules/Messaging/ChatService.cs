@@ -53,7 +53,8 @@ public class ChatService(AppDbContext db, ICalendarTimeProvider clock)
 
     public async Task<Ticket> CreateTicketAsync(
         CurrentUser user, string orderPublicId, string subject,
-        MembershipRole assigneeSide, string? relatedStatus, CancellationToken ct = default)
+        MembershipRole assigneeSide, string? relatedStatus,
+        string? description = null, CancellationToken ct = default)
     {
         var order = await db.Orders.FirstOrDefaultAsync(o => o.PublicId == orderPublicId, ct)
             ?? throw new OrderNotFoundException(orderPublicId);
@@ -61,6 +62,8 @@ public class ChatService(AppDbContext db, ICalendarTimeProvider clock)
             throw new OrderAccessDeniedException(orderPublicId);
         if (string.IsNullOrWhiteSpace(subject))
             throw new InvalidOperationException("عنوان تیکت الزامی است.");
+        if (string.IsNullOrWhiteSpace(description))
+            throw new InvalidOperationException("توضیحات تیکت یا ویس پیوست الزامی است.");
 
         var now = clock.NowUtc;
         var ticket = new Ticket
@@ -68,6 +71,7 @@ public class ChatService(AppDbContext db, ICalendarTimeProvider clock)
             PublicId = UlidGenerator.NewId(now),
             OrderId = order.Id,
             Subject = subject.Trim(),
+            Description = description.Trim(),
             AssigneeSide = assigneeSide,
             RelatedStatus = relatedStatus,
             Status = TicketStatus.Open,
