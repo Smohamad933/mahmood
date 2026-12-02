@@ -1,5 +1,5 @@
 import { toJalaali, toGregorian, jalaaliMonthLength } from 'jalaali-js';
-import { faNum } from './fa';
+import { faNum, faDigits } from './fa';
 
 // =====================================================================
 // تقویم شمسی — طبق بخش ۸ سند: نمایش در UI با تقویم شمسی و منطقهٔ Asia/Tehran.
@@ -98,6 +98,14 @@ export function fmtRemaining(ms: number): string {
   if (hours === 0) return `${faNum(minutes)} دقیقه`;
   if (minutes === 0) return `${faNum(hours)} ساعت`;
   return `${faNum(hours)} ساعت و ${faNum(minutes)} دقیقه`;
+}
+
+/** ساعت درشت hh:mm فارسی برای ویجت‌های تیره */
+export function fmtClock(ms: number): string {
+  const t = Math.max(0, ms);
+  const hours = Math.floor(t / 3600000);
+  const minutes = Math.floor((t % 3600000) / 60000);
+  return `${faDigits(String(hours).padStart(2, '0'))}:${faDigits(String(minutes).padStart(2, '0'))}`;
 }
 
 export function greeting(d = new Date()): string {

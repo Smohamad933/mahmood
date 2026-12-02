@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <button
             className="app-header__icon-btn app-header__icon-btn--mobile"
-            style={{ marginInlineStart: 'auto', background: 'transparent', color: '#a3937c', borderColor: 'rgba(255,255,255,.12)' }}
+            style={{ marginInlineStart: 'auto', background: 'transparent', color: 'var(--ink-3)', borderColor: 'var(--line)' }}
             onClick={() => setSidebarOpen(false)}
             aria-label="بستن منو"
           >
@@ -116,18 +116,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="app-sidebar__footer">
-          <div>نسخهٔ ۱.۳ — معماری یکپارچهٔ ماژولار</div>
-          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 7 }}>
-            <button
-              className="btn btn--ghost btn--sm"
-              style={{ background: 'rgba(255,255,255,.06)', color: '#a3937c', borderColor: 'rgba(255,255,255,.12)' }}
-              onClick={() => { actions.resetDemo(); }}
-              title="بازنشانی دادهٔ نمایشی"
-            >
-              <RefreshCw size={12} />
-              بازنشانی دمو
-            </button>
-          </div>
+          <div className="app-sidebar__footer-title">گالری میناکاری</div>
+          <div className="app-sidebar__footer-text">نسخهٔ ۱.۳ — معماری یکپارچهٔ ماژولار؛ دادهٔ نمایشی در مرورگر شما ذخیره می‌شود.</div>
+          <button
+            className="app-sidebar__footer-btn"
+            onClick={() => { actions.resetDemo(); }}
+            title="بازنشانی دادهٔ نمایشی"
+          >
+            <RefreshCw size={13} />
+            بازنشانی دادهٔ دمو
+          </button>
         </div>
       </aside>
 

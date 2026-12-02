@@ -1415,3 +1415,277 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
   .order-chat { height: 480px; }
   .user-chip__role { display: none; }
 }
+
+/* =====================================================================
+   ارتقای سیستم طراحی بر اساس رفرنس‌های تأییدشده (Celoxis / Coursie /
+   rushl badges / PMO timeline / dark widgets) — لایهٔ v2
+   ===================================================================== */
+
+:root {
+  --radius-lg: 24px;
+  --radius: 16px;
+  --line: #ece7db;
+  --line-strong: #ddd4c1;
+  --shadow-1: 0 1px 2px rgba(34, 27, 18, 0.04), 0 10px 30px rgba(34, 27, 18, 0.06);
+  --shadow-2: 0 2px 6px rgba(34, 27, 18, 0.07), 0 20px 50px rgba(34, 27, 18, 0.11);
+}
+
+/* --- پس‌زمینهٔ روشن‌تر و نرم‌تر --- */
+body {
+  background:
+    radial-gradient(1100px 500px at 85% -8%, rgba(217, 178, 60, 0.07), transparent 60%),
+    radial-gradient(900px 420px at -10% 30%, rgba(124, 92, 214, 0.045), transparent 55%),
+    #f4f2ee;
+}
+
+/* --- نوار کناری روشن و شناور --- */
+.app-sidebar {
+  width: 258px;
+  margin: 14px;
+  height: calc(100vh - 28px);
+  background: #fffdf9;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  box-shadow: 0 12px 38px rgba(34, 27, 18, 0.08);
+  overflow: hidden;
+}
+.app-sidebar__title { color: var(--ink); }
+.app-sidebar__subtitle { color: var(--ink-3); }
+
+.nav-item { color: var(--ink-2); }
+.nav-item:hover { color: var(--ink); background: var(--bg-soft); }
+.nav-item--active {
+  color: var(--gold-deep);
+  background: linear-gradient(120deg, #f9efd4, #f4e6bd);
+  border-color: #ecd9a8;
+  box-shadow: 0 4px 14px rgba(181, 137, 43, 0.16);
+}
+.nav-item--active::before { display: none; }
+.app-sidebar__section { color: var(--ink-3); }
+
+/* کارت تیرهٔ پایین نوار کناری (سبک کارت دانلود Coursie) */
+.app-sidebar__footer {
+  background: linear-gradient(150deg, #1e1812, #2a2218);
+  border: 0;
+  border-radius: 18px;
+  margin: 4px 12px 12px;
+  color: #e8ddc4;
+  padding: 16px;
+}
+.app-sidebar__footer-title { font-size: 13px; font-weight: 800; color: #f7e7b6; }
+.app-sidebar__footer-text { font-size: 10.5px; color: #a3937c; line-height: 1.9; margin-top: 6px; }
+.app-sidebar__footer-btn {
+  margin-top: 12px;
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 0;
+  background: var(--gold-grad);
+  color: #2c2205;
+  font-size: 12px; font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s;
+}
+.app-sidebar__footer-btn:hover { transform: translateY(-1px); }
+
+/* --- کارت‌ها: گوشه‌گردتر و نرم‌تر --- */
+.card { border-radius: var(--radius-lg); }
+.order-card, .stat-card, .design-approval-panel, .dark-widget, .notification-drawer { border-radius: var(--radius-lg); }
+.action-card { border-radius: 16px; }
+
+/* --- نشان وضعیت توپُر با دایرهٔ آیکون (رفرنس rushl) --- */
+.status-badge {
+  color: #fff;
+  border: 0;
+  gap: 8px;
+  padding: 4px 13px 4px 4px;
+  padding-inline-start: 4px;
+  padding-inline-end: 13px;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(34, 27, 18, 0.12);
+}
+.status-badge__icon {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.26);
+  display: grid; place-items: center;
+  flex-shrink: 0;
+}
+.status-badge--sm { font-size: 11px; }
+.status-badge--sm .status-badge__icon { width: 19px; height: 19px; }
+
+/* --- کارت آماری شاخص تیرهٔ طلایی + آیکون خطی روی کارت‌های سفید --- */
+.stat-card--featured {
+  background:
+    radial-gradient(500px 220px at 90% -20%, rgba(217, 178, 60, 0.28), transparent 60%),
+    linear-gradient(150deg, #2c2315, #1d1812);
+  color: #fff;
+  border: 0;
+}
+.stat-card--featured .stat-card__label { color: #d9cdb4; }
+.stat-card--featured .stat-card__value { color: #f7e7b6; }
+.stat-card--featured .stat-card__meta { color: #a3937c; }
+.stat-card__arrow {
+  position: absolute; top: 14px; inset-inline-end: 14px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f7e7b6;
+  display: grid; place-items: center;
+  transition: background 0.16s, transform 0.16s;
+}
+.stat-card__arrow:hover { background: rgba(255, 255, 255, 0.22); transform: translateX(-2px); }
+.stat-card__icon--outline {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+}
+
+/* --- ستون‌های نمودار هفتگی: کپسولی --- */
+.weekly-chart__bar { border-radius: 999px; }
+
+/* --- تایم‌لاین گردش کار (رفرنس PMO milestones) --- */
+.workflow-stepper { padding: 22px 10px 14px; border-radius: var(--radius-lg); }
+.workflow-step__dot {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  font-size: 13px;
+}
+.workflow-step__line { top: 18px; height: 2.5px; }
+.workflow-step--current .workflow-step__dot {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: 0 0 0 5px rgba(34, 27, 18, 0.12), 0 6px 16px rgba(34, 27, 18, 0.25);
+  animation: none;
+}
+.workflow-step--current .workflow-step__label { font-weight: 800; }
+.workflow-step__index {
+  font-size: 9.5px; font-weight: 800;
+  color: var(--gold-deep);
+  background: var(--gold-soft);
+  border: 1px solid #e5d0a0;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+/* --- ویجت تیره (رفرنس کارت‌های Recording/Flight) --- */
+.dark-widget {
+  background:
+    radial-gradient(420px 180px at 85% -10%, rgba(217, 178, 60, 0.14), transparent 60%),
+    linear-gradient(155deg, #1b1610, #272018);
+  color: #f2ead9;
+  border: 1px solid #2e2820;
+  padding: 18px 20px;
+  box-shadow: 0 14px 36px rgba(24, 18, 10, 0.28);
+}
+.dark-widget__header { display: flex; align-items: center; gap: 10px; }
+.dark-widget__title { font-size: 12.5px; font-weight: 700; color: #d9cdb4; }
+.dark-widget__badge {
+  margin-inline-start: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 10.5px; font-weight: 700;
+  direction: ltr;
+}
+.dark-widget__dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dark-widget__dot--green { background: #35c26b; box-shadow: 0 0 0 4px rgba(53, 194, 107, 0.18); }
+.dark-widget__dot--red { background: #ff5d52; box-shadow: 0 0 0 4px rgba(255, 93, 82, 0.18); animation: rec-pulse 1.4s ease-in-out infinite; }
+.dark-widget__value {
+  font-size: 44px; font-weight: 800;
+  line-height: 1.15;
+  margin: 12px 0 14px;
+  letter-spacing: 1px;
+  color: #fff;
+}
+.dark-widget__value--over { color: #ff8d85; }
+.dark-widget__sub { font-size: 11.5px; color: #a3937c; margin-top: 10px; }
+.dark-widget__foot { font-size: 10.5px; color: #a3937c; margin-top: 12px; line-height: 2; }
+.dark-widget__cta {
+  margin-top: 14px;
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--gold-grad);
+  color: #2c2205;
+  font-size: 12.5px; font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s;
+}
+.dark-widget__cta:hover { transform: translateY(-1px); }
+
+/* --- نوار پیشرفت کپسولی بین دو زمان --- */
+.pill-progress {
+  position: relative;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.pill-progress__fill {
+  position: absolute; inset-block: 0; inset-inline-start: 0;
+  background: var(--gold-grad);
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pill-progress--over .pill-progress__fill { background: linear-gradient(90deg, #e5484d, #c23a31); }
+.pill-progress__label {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  font-size: 11.5px; font-weight: 800; color: #fff;
+  letter-spacing: 0.5px;
+}
+.pill-progress__label--start { inset-inline-start: 16px; }
+.pill-progress__label--end { inset-inline-end: 16px; }
+
+/* --- ردیف فعالیت (رفرنس لیست رویدادهای PMO) --- */
+.activity-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.activity-row:hover { background: var(--gold-soft); border-color: #ecd9a8; }
+.activity-row__system {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--ink-3);
+  display: grid; place-items: center;
+  flex-shrink: 0;
+}
+.activity-row__text { flex: 1; min-width: 0; }
+.activity-row__title { font-size: 12.5px; font-weight: 800; display: block; }
+.activity-row__sub {
+  font-size: 10.5px; color: var(--ink-3);
+  margin-top: 3px; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.activity-row__time {
+  font-size: 10.5px; font-weight: 700;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* --- سرصفحه: دکمه‌های آیکونی نرم‌تر --- */
+.app-header { background: rgba(244, 242, 238, 0.82); }
+.app-header__icon-btn { border-radius: 13px; }

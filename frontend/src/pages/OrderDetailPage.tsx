@@ -10,12 +10,12 @@ import {
 import type { OrderStatus } from '../lib/types';
 import { branchById, useStore, userById } from '../lib/store';
 import {
-  Avatar, EmptyState, JalaliPicker, Lightbox, Modal, PriorityBadge,
+  Avatar, EmptyState, JalaliPicker, Lightbox, Modal, PillProgress, PriorityBadge,
   StatusBadge, VoicePlayer,
 } from '../components/ui';
 import { toast } from '../lib/toast';
 import { faNum, faWeight } from '../lib/fa';
-import { dayLabel, fmtJalali, fmtJalaliTime, fmtTime, fmtRemaining } from '../lib/jalali';
+import { dayLabel, fmtClock, fmtJalali, fmtJalaliTime, fmtTime, fmtRemaining } from '../lib/jalali';
 import { EVENT_LABEL, STATUS_META } from '../lib/statuses';
 import { WorkflowStepper } from '../components/WorkflowStepper';
 
@@ -394,7 +394,7 @@ function isTerminalLike(s: OrderStatus) {
 function OverviewTab({
   order, escalated, remaining, onLightbox,
 }: {
-  order: { publicId: string; orderNumber: string; type: string; title: string; description?: string; purpose?: string; customer?: { name: string; phone: string }; createdAt: string; dueDate?: string; product: { title: string; productType?: string; description?: string; karat?: string; sizeNote?: string }; measurements: { id: string; kind: 'INITIAL' | 'FINAL'; value: number; unit: string; note?: string; byId: string; at: string }[]; shippedAt?: string; receivedAt?: string; completedAt?: string; status: OrderStatus; originBranchId: string; workshopId: string; createdById: string; designs: { imageUrl?: string; versionNo: number }[] };
+  order: { publicId: string; orderNumber: string; type: string; title: string; description?: string; purpose?: string; customer?: { name: string; phone: string }; createdAt: string; dueDate?: string; product: { title: string; productType?: string; description?: string; karat?: string; sizeNote?: string }; measurements: { id: string; kind: 'INITIAL' | 'FINAL'; value: number; unit: string; note?: string; byId: string; at: string }[]; shippedAt?: string; receivedAt?: string; completedAt?: string; status: OrderStatus; originBranchId: string; workshopId: string; createdById: string; designs: { imageUrl?: string; versionNo: number; submittedAt: string }[] };
   escalated: boolean;
   remaining: string | null;
   onLightbox: (url: string) => void;
@@ -403,6 +403,9 @@ function OverviewTab({
   const branch = branchById(state, order.originBranchId);
   const workshop = branchById(state, order.workshopId);
   const creator = userById(state, order.createdById);
+
+  const latestDesign = [...order.designs].sort((a, b) => b.versionNo - a.versionNo)[0];
+  const deadline = latestDesign ? Date.parse(latestDesign.submittedAt) + 24 * 3600_000 : null;
 
   const initial = order.measurements.find((x) => x.kind === 'INITIAL');
   const final = order.measurements.find((x) => x.kind === 'FINAL');
@@ -561,17 +564,23 @@ function OverviewTab({
       </div>
 
       <div className="stack">
-        {/* مهلت تأیید */}
-        {order.status === 'AWAITING_STORE_DESIGN_APPROVAL' && (
-          <div className="card">
-            <div className="card__header">
-              <Clock3 size={16} style={{ color: 'var(--gold-strong)' }} />
-              <span className="card__title">مهلت تأیید طراحی</span>
+        {/* ویجت تیرهٔ مهلت تأیید — نوار کپسولی بین زمان ارسال و پایان مهلت */}
+        {order.status === 'AWAITING_STORE_DESIGN_APPROVAL' && latestDesign && deadline && (
+          <div className="dark-widget" data-testid="deadline-widget">
+            <div className="dark-widget__header">
+              <span className={`dark-widget__dot ${escalated ? 'dark-widget__dot--red' : 'dark-widget__dot--green'}`} />
+              <span className="dark-widget__title">
+                {escalated ? 'مهلت گذشته — ارجاع به مدیر شعبه' : 'مهلت تأیید طراحی'}
+              </span>
+              <span className="dark-widget__badge">نسخهٔ {faNum(latestDesign.versionNo)}</span>
             </div>
-            <div className="card__body" style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 2.2 }}>
-              {escalated
-                ? 'مهلت ۲۴ ساعت واقعی گذشته است و این مورد به مدیر شعبه ارجاع شده. تأیید خودکار انجام نمی‌شود.'
-                : `مهلت تأیید: ${remaining} دیگر (۲۴ ساعت واقعی و پیوسته از زمان ارسال طرح).`}
+            <div className={`dark-widget__value ${escalated ? 'dark-widget__value--over' : ''}`}>
+              {escalated ? fmtClock(0) : fmtClock(deadline - Date.now())}
+            </div>
+            <PillProgress start={latestDesign.submittedAt} end={new Date(deadline).toISOString()} />
+            <div className="dark-widget__foot">
+              ۲۴ ساعت واقعی و پیوسته از زمان ارسال طرح؛ تأیید خودکار انجام نمی‌شود.
+              {remaining && !escalated ? ` حدود ${remaining} باقی مانده.` : ''}
             </div>
           </div>
         )}

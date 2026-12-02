@@ -8,7 +8,7 @@ import {
 import type { DemoUser, OrderPriority, OrderStatus } from '../lib/types';
 import { PRIORITY_LABEL, STATUS_META } from '../lib/statuses';
 import { faNum, faDigits } from '../lib/fa';
-import { JALALI_MONTHS, daysInJalaliMonth, fmtJalali, fromJalali, toJalali } from '../lib/jalali';
+import { JALALI_MONTHS, daysInJalaliMonth, fmtJalali, fmtTime, fromJalali, toJalali } from '../lib/jalali';
 import { useStore } from '../lib/store';
 
 // =====================================================================
@@ -26,11 +26,12 @@ export function StatusBadge({ status, size }: { status: OrderStatus; size?: 'sm'
   return (
     <span
       className={`status-badge ${size === 'sm' ? 'status-badge--sm' : ''}`}
-      style={{ color: meta.fg, background: meta.bg, borderColor: meta.line, fontSize: size === 'sm' ? 11 : undefined }}
+      style={{ background: meta.solidBg }}
       data-testid={`status-badge-${status}`}
     >
-      <span className="status-badge__dot" />
-      <Icon size={13} />
+      <span className="status-badge__icon">
+        <Icon size={size === 'sm' ? 10 : 11} />
+      </span>
       {meta.label}
     </span>
   );
@@ -97,6 +98,28 @@ export function CountdownRing({ sentAt, escalated, size = 52 }: { sentAt: string
       </svg>
       <span className="countdown-ring__label">{over ? '!' : faNum(Math.ceil(remaining / 3600_000))}</span>
     </span>
+  );
+}
+
+/** نوار پیشرفت کپسولی بین دو زمان (سبک کارت پرواز در رفرنس‌ها) */
+export function PillProgress({ start, end }: { start: string; end: string }) {
+  const s = Date.parse(start);
+  const e = Date.parse(end);
+  const pct = Math.min(1, Math.max(0, (Date.now() - s) / Math.max(1, e - s)));
+  const over = Date.now() >= e;
+  return (
+    <div
+      className={`pill-progress ${over ? 'pill-progress--over' : ''}`}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(pct * 100)}
+      aria-label="پیشرفت مهلت"
+    >
+      <span className="pill-progress__fill" style={{ width: `${pct * 100}%` }} />
+      <span className="pill-progress__label pill-progress__label--start">{fmtTime(start)}</span>
+      <span className="pill-progress__label pill-progress__label--end">{fmtTime(end)}</span>
+    </div>
   );
 }
 

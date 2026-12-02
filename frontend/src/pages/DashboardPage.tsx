@@ -7,9 +7,9 @@ import {
 } from 'lucide-react';
 import type { Order } from '../lib/types';
 import { queueSort, useStore, visibleOrders, branchById, userById } from '../lib/store';
-import { CountdownRing, EmptyState, PriorityBadge, StatusBadge } from '../components/ui';
+import { Avatar, CountdownRing, EmptyState, PriorityBadge, StatusBadge } from '../components/ui';
 import { faNum, faWeight } from '../lib/fa';
-import { fmtJalali, greeting, relTime } from '../lib/jalali';
+import { fmtClock, fmtJalali, greeting, relTime } from '../lib/jalali';
 import { EVENT_LABEL, STATUS_META } from '../lib/statuses';
 
 // =====================================================================
@@ -54,6 +54,20 @@ export function DashboardPage() {
     [active],
   );
   const inProduction = active.filter((o) => o.status === 'IN_PRODUCTION').length;
+
+  // قدیمی‌ترین انتظار تأیید طراحی — ویجت تیرهٔ تمرکز
+  const oldestPending = useMemo(() => {
+    let found: { order: Order; submittedAt: string; overdue: boolean } | null = null;
+    for (const o of designApproval) {
+      const latest = [...o.designs].sort((a, b) => b.versionNo - a.versionNo)[0];
+      if (!latest) continue;
+      const overdue = Date.parse(latest.submittedAt) + 24 * 3600_000 < Date.now();
+      if (!found || Date.parse(latest.submittedAt) < Date.parse(found.submittedAt)) {
+        found = { order: o, submittedAt: latest.submittedAt, overdue };
+      }
+    }
+    return found;
+  }, [designApproval]);
   const completedThisMonth = all.filter((o) => o.status === 'COMPLETED' && o.completedAt).length;
 
   const myActions = useMemo(() => {
@@ -146,39 +160,41 @@ export function DashboardPage() {
 
       {/* کارت‌های آماری */}
       <div className="dashboard-summary">
-        <motion.div className="stat-card stat-card--gold" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} data-testid="stat-active">
+        <motion.div className="stat-card stat-card--featured" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} data-testid="stat-active">
           <div className="stat-card__label">سفارش‌های فعال</div>
           <div className="stat-card__value"><AnimatedNumber value={active.length} /></div>
           <div className="stat-card__meta">از {faNum(all.length)} پروندهٔ قابل مشاهدهٔ شما</div>
-          <span className="stat-card__icon stat-card__icon--gold"><Gem size={17} /></span>
+          <Link to="/orders" className="stat-card__arrow" aria-label="مشاهدهٔ سفارش‌ها">
+            <ChevronLeft size={16} />
+          </Link>
         </motion.div>
 
         <motion.div className="stat-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} data-testid="stat-urgent">
           <div className="stat-card__label">فوری</div>
           <div className="stat-card__value">{faNum(urgentCount)}</div>
           <div className="stat-card__meta">در بالای صف کار قرار دارند</div>
-          <span className="stat-card__icon stat-card__icon--danger"><Flame size={17} /></span>
+          <span className="stat-card__icon stat-card__icon--outline"><Flame size={17} /></span>
         </motion.div>
 
         <motion.div className="stat-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} data-testid="stat-approval">
           <div className="stat-card__label">در انتظار تأیید طرح</div>
           <div className="stat-card__value">{faNum(designApproval.length)}</div>
           <div className="stat-card__meta">مهلت هر مورد ۲۴ ساعت پس از ارسال است</div>
-          <span className="stat-card__icon stat-card__icon--violet"><PenTool size={17} /></span>
+          <span className="stat-card__icon stat-card__icon--outline"><PenTool size={17} /></span>
         </motion.div>
 
         <motion.div className="stat-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} data-testid="stat-production">
           <div className="stat-card__label">در حال ساخت</div>
           <div className="stat-card__value">{faNum(inProduction)}</div>
           <div className="stat-card__meta">وزن برنامه‌ریزی‌شده: {faWeight(totalInitial)}</div>
-          <span className="stat-card__icon stat-card__icon--info"><Hammer size={17} /></span>
+          <span className="stat-card__icon stat-card__icon--outline"><Hammer size={17} /></span>
         </motion.div>
 
         <motion.div className="stat-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} data-testid="stat-completed">
           <div className="stat-card__label">تکمیل و آرشیو</div>
           <div className="stat-card__value">{faNum(completedThisMonth)}</div>
           <div className="stat-card__meta">سابقهٔ کامل باقی می‌ماند</div>
-          <span className="stat-card__icon stat-card__icon--success"><Archive size={17} /></span>
+          <span className="stat-card__icon stat-card__icon--outline"><Archive size={17} /></span>
         </motion.div>
       </div>
 
@@ -285,6 +301,27 @@ export function DashboardPage() {
         </div>
 
         <div className="stack">
+          {/* ویجت تیرهٔ تمرکز: قدیمی‌ترین انتظار تأیید */}
+          {oldestPending && (
+            <div className="dark-widget" data-testid="focus-widget">
+              <div className="dark-widget__header">
+                <span className={`dark-widget__dot ${oldestPending.overdue ? 'dark-widget__dot--red' : 'dark-widget__dot--green'}`} />
+                <span className="dark-widget__title">
+                  {oldestPending.overdue ? 'انتظار معوق — ارجاع به مدیر' : 'قدیمی‌ترین انتظار تأیید'}
+                </span>
+                <span className="dark-widget__badge">{oldestPending.order.orderNumber}</span>
+              </div>
+              <div className={`dark-widget__value ${oldestPending.overdue ? 'dark-widget__value--over' : ''}`}>
+                {fmtClock(Date.now() - Date.parse(oldestPending.submittedAt))}
+              </div>
+              <div className="dark-widget__sub">در انتظار تصمیم شعبهٔ {branchById(state, oldestPending.order.originBranchId)?.name}</div>
+              <button className="dark-widget__cta" onClick={() => navigate(`/orders/${oldestPending.order.publicId}`)}>
+                بررسی همین حالا
+                <ChevronLeft size={14} />
+              </button>
+            </div>
+          )}
+
           {/* نمودار هفتگی */}
           <div className="card">
             <div className="card__header">
@@ -323,21 +360,18 @@ export function DashboardPage() {
                     return (
                       <button
                         key={o.publicId + e.id}
-                        className="action-card"
-                        style={{ padding: '10px 12px' }}
+                        className="activity-row"
                         onClick={() => navigate(`/orders/${o.publicId}`)}
+                        data-testid={`activity-${e.id}`}
                       >
-                        <span className="action-card__icon action-card__icon--gold" style={{ width: 34, height: 34 }}>
-                          <Gem size={14} />
+                        {actor ? <Avatar user={actor} size="sm" /> : (
+                          <span className="activity-row__system"><Clock3 size={13} /></span>
+                        )}
+                        <span className="activity-row__text">
+                          <span className="activity-row__title">{EVENT_LABEL[e.key] ?? e.key}</span>
+                          <span className="activity-row__sub">{o.orderNumber} — {actor ? actor.name : 'سامانه'}</span>
                         </span>
-                        <span style={{ flex: 1, minWidth: 0 }}>
-                          <span className="action-card__title" style={{ fontSize: 12.5 }}>
-                            {EVENT_LABEL[e.key] ?? e.key}
-                          </span>
-                          <span className="action-card__sub" style={{ display: 'block' }}>
-                            {o.orderNumber} — {actor ? actor.name : 'سامانه'} · {relTime(e.at)}
-                          </span>
-                        </span>
+                        <span className="activity-row__time">{relTime(e.at)}</span>
                       </button>
                     );
                   })}
