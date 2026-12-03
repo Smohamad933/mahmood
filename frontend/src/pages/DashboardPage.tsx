@@ -360,7 +360,7 @@ export function DashboardPage() {
           </div>
 
           {currentUser.isBranchManager && (
-            <div className="card" style={{ background: 'linear-gradient(140deg, #fdf8ec, #fff)' }}>
+            <div className="card">
               <div className="card__body" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                 <span className="stat-card__icon stat-card__icon--gold"><ShieldCheck size={18} /></span>
                 <div style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 2 }}>

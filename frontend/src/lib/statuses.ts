@@ -19,17 +19,17 @@ export interface StatusMeta {
 }
 
 export const STATUS_META: Record<OrderStatus, StatusMeta> = {
-  AWAITING_WORKSHOP_REVIEW: { label: 'منتظر بررسی کارگاه', solidBg: '#2d6ba3', fg: '#2d6ba3', bg: '#e7f0f9', line: '#bcd6ec', icon: 'Search' },
-  WAITING_FOR_STORE_INFO: { label: 'منتظر اطلاعات تکمیلی مغازه', solidBg: '#d97706', fg: '#b26b00', bg: '#fbf1dd', line: '#ecd6a7', icon: 'MessageCircleQuestion' },
-  DESIGN_IN_PROGRESS: { label: 'در حال طراحی', solidBg: '#7c5cd6', fg: '#6d4fa1', bg: '#efe9f7', line: '#d4c6ec', icon: 'PenTool' },
-  AWAITING_STORE_DESIGN_APPROVAL: { label: 'منتظر تأیید طرح شعبه', solidBg: '#b5892b', fg: '#8f6b1d', bg: '#f7ecd1', line: '#e2cf9b', icon: 'Stamp' },
-  DESIGN_REVISION_REQUESTED: { label: 'طرح برای اصلاح برگشته', solidBg: '#e2620b', fg: '#c25e00', bg: '#fdeee0', line: '#f1cfaf', icon: 'Undo2' },
-  IN_PRODUCTION: { label: 'در حال ساخت', solidBg: '#96682f', fg: '#8a5a2b', bg: '#f6ebdd', line: '#e4c9a8', icon: 'Hammer' },
-  READY_TO_SHIP: { label: 'آمادهٔ ارسال', solidBg: '#14907c', fg: '#1f7a6d', bg: '#e2f1ee', line: '#b5dbd4', icon: 'PackageCheck' },
+  AWAITING_WORKSHOP_REVIEW: { label: 'منتظر بررسی کارگاه', solidBg: '#00529c', fg: '#00529c', bg: '#e4eef7', line: '#bcd6ec', icon: 'Search' },
+  WAITING_FOR_STORE_INFO: { label: 'منتظر اطلاعات تکمیلی مغازه', solidBg: '#b9791b', fg: '#9a6212', bg: '#faf0da', line: '#ecd6a7', icon: 'MessageCircleQuestion' },
+  DESIGN_IN_PROGRESS: { label: 'در حال طراحی', solidBg: '#2b9aac', fg: '#146473', bg: '#e3f2f4', line: '#bfe0e5', icon: 'PenTool' },
+  AWAITING_STORE_DESIGN_APPROVAL: { label: 'منتظر تأیید طرح شعبه', solidBg: '#2f4d8a', fg: '#2f4d8a', bg: '#e6eaf4', line: '#c3cde6', icon: 'Stamp' },
+  DESIGN_REVISION_REQUESTED: { label: 'طرح برای اصلاح برگشته', solidBg: '#c25e00', fg: '#a35207', bg: '#fdeee0', line: '#f1cfaf', icon: 'Undo2' },
+  IN_PRODUCTION: { label: 'در حال ساخت', solidBg: '#8a5a2b', fg: '#7a4d24', bg: '#f6ebdd', line: '#e4c9a8', icon: 'Hammer' },
+  READY_TO_SHIP: { label: 'آمادهٔ ارسال', solidBg: '#0e8273', fg: '#0e8273', bg: '#e0f1ee', line: '#b3dbd4', icon: 'PackageCheck' },
   SHIPPED: { label: 'ارسال‌شده', solidBg: '#3b82c4', fg: '#2a5f8f', bg: '#e5eef7', line: '#bed4e6', icon: 'Truck' },
-  RECEIVED: { label: 'دریافت‌شده توسط شعبه', solidBg: '#2e9e52', fg: '#2e7d46', bg: '#e4f2e7', line: '#b9dcc1', icon: 'PackageOpen' },
-  COMPLETED: { label: 'تکمیل و آرشیو', solidBg: '#1d1812', fg: '#1e6b38', bg: '#e2f0e5', line: '#b0d6ba', icon: 'Archive' },
-  REJECTED: { label: 'ردشده', solidBg: '#d64541', fg: '#b3261e', bg: '#fae4e2', line: '#ecbcb8', icon: 'XCircle' },
+  RECEIVED: { label: 'دریافت‌شده توسط شعبه', solidBg: '#2e9e52', fg: '#1e7d42', bg: '#e4f2e7', line: '#b9dcc1', icon: 'PackageOpen' },
+  COMPLETED: { label: 'تکمیل و آرشیو', solidBg: '#1e3448', fg: '#1e3448', bg: '#e4e9ec', line: '#c5d0d6', icon: 'Archive' },
+  REJECTED: { label: 'ردشده', solidBg: '#a82d25', fg: '#a82d25', bg: '#fae4e2', line: '#ecbcb8', icon: 'XCircle' },
   CANCELLED: { label: 'لغوشده', solidBg: '#6f6a61', fg: '#6b6257', bg: '#efece6', line: '#d6cfc2', icon: 'Ban' },
 };
 

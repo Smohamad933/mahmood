@@ -55,7 +55,7 @@ export function Avatar({ user, size }: { user: DemoUser; size?: 'sm' | 'lg' }) {
   return (
     <span
       className={`avatar ${size ? `avatar--${size}` : ''}`}
-      style={{ background: `linear-gradient(135deg, hsl(${user.hue} 45% 52%), hsl(${user.hue + 25} 50% 38%))` }}
+      style={{ background: `hsl(${user.hue} 45% 52%)` }}
       aria-hidden="true"
     >
       {initials}
