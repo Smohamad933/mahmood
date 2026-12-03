@@ -9,10 +9,11 @@ import { faNum } from '../lib/fa';
 import { fmtTime, fmtJalaliShort } from '../lib/jalali';
 
 // =====================================================================
-// کارت اقدام/صف کار — ویجت تیرهٔ لاجوردی مینا (لایهٔ v3):
-// زبانهٔ پوشه‌مانند با برچسب وضعیت، آیکون‌خانه با رنگ تأکید زنده،
-// شمارش معکوس درشت + نوار مهلت (سفارش‌های دارای ددلاین ۲۴ ساعته)،
-// چیپ زمان زنده برای بقیه، و ردیف متادیتا (شماره سفارش، فوریت، ادامه).
+// کارت اقدام/صف کار — ویجت تیرهٔ اسلیت (لایهٔ v3):
+// زبانهٔ وضعیت با نقطهٔ رنگ مرحله، عنوان و توضیح (سمت شروع)،
+// آیکون‌خانه با رنگ همان مرحله (سمت پایان)، شمارش معکوس درشت +
+// نوار مهلت یا چیپ زمان زنده، و ردیف پایین (شماره، فوریت، ادامه).
+// رنگ هر مرحله در متغیر --w-accent روی همهٔ اجزای کارت می‌نشیند.
 // =====================================================================
 
 type WidgetAccent = string;
@@ -20,16 +21,16 @@ type WidgetAccent = string;
 const STATUS_WIDGET: Record<OrderStatus, { accent: WidgetAccent; Icon: React.ComponentType<{ size?: number | string }> }> = {
   AWAITING_WORKSHOP_REVIEW: { accent: '#6c9bf0', Icon: Search },
   WAITING_FOR_STORE_INFO: { accent: '#e9b45c', Icon: Clock3 },
-  DESIGN_IN_PROGRESS: { accent: '#5bc8d8', Icon: PenTool },
-  AWAITING_STORE_DESIGN_APPROVAL: { accent: '#5bc8d8', Icon: Stamp },
+  DESIGN_IN_PROGRESS: { accent: '#45c4d8', Icon: PenTool },
+  AWAITING_STORE_DESIGN_APPROVAL: { accent: '#9d8df1', Icon: Stamp },
   DESIGN_REVISION_REQUESTED: { accent: '#e8796e', Icon: Undo2 },
   IN_PRODUCTION: { accent: '#e07a9a', Icon: Hammer },
-  READY_TO_SHIP: { accent: '#57cba0', Icon: PackageCheck },
-  SHIPPED: { accent: '#6c9bf0', Icon: Truck },
-  RECEIVED: { accent: '#57cba0', Icon: PackageOpen },
-  COMPLETED: { accent: '#8fa0bc', Icon: Archive },
+  READY_TO_SHIP: { accent: '#3ecf8e', Icon: PackageCheck },
+  SHIPPED: { accent: '#4aa3f0', Icon: Truck },
+  RECEIVED: { accent: '#34d399', Icon: PackageOpen },
+  COMPLETED: { accent: '#94a3b8', Icon: Archive },
   REJECTED: { accent: '#e0574c', Icon: XCircle },
-  CANCELLED: { accent: '#8fa0bc', Icon: Ban },
+  CANCELLED: { accent: '#8b96a9', Icon: Ban },
 };
 
 const H24 = 24 * 3600_000;
@@ -93,12 +94,11 @@ export function ActionOrderCard({
       </span>
 
       <span className="action-widget__head">
-        <span className="action-widget__icon"><Icon size={19} /></span>
         <span className="action-widget__titles">
           <span className="action-widget__title">{title}</span>
           {subLine && <span className="action-widget__sub">{subLine}</span>}
         </span>
-        <span className="action-widget__dots" aria-hidden="true">•••</span>
+        <span className="action-widget__icon"><Icon size={19} /></span>
       </span>
 
       {ring ? (
