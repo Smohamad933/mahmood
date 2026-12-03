@@ -318,17 +318,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* نوار ناوبری موبایل — مینیمال */}
       <nav className="bottom-nav" aria-label="ناوبری موبایل" data-testid="bottom-nav">
         <div className="bottom-nav__inner">
-          <Link className={`bottom-nav__item ${location.pathname === '/' ? 'bottom-nav__item--active' : ''}`} to="/" onClick={() => setSidebarOpen(false)}>
-            <LayoutDashboard size={19} />
-            <span>خانه</span>
+          <Link className={`bottom-nav__item ${location.pathname === '/' ? 'bottom-nav__item--active' : ''}`} to="/" onClick={() => setSidebarOpen(false)} aria-label="خانه">
+            <LayoutDashboard size={21} />
           </Link>
-          <Link className={`bottom-nav__item ${location.pathname.startsWith('/orders') && location.pathname !== '/orders/new' ? 'bottom-nav__item--active' : ''}`} to="/orders" onClick={() => setSidebarOpen(false)}>
-            <ListOrdered size={19} />
-            <span>سفارش‌ها</span>
+          <Link className={`bottom-nav__item ${location.pathname.startsWith('/orders') && location.pathname !== '/orders/new' ? 'bottom-nav__item--active' : ''}`} to="/orders" onClick={() => setSidebarOpen(false)} aria-label="سفارش‌ها">
+            <ListOrdered size={21} />
             {actionCount > 0 && <span className="bottom-nav__badge">{faNum(actionCount)}</span>}
           </Link>
           <Link className="bottom-nav__item bottom-nav__item--fab" to="/orders/new" onClick={() => setSidebarOpen(false)} aria-label="ثبت سفارش جدید">
-            <Plus size={20} />
+            <Plus size={24} strokeWidth={2.4} />
           </Link>
           <button
             className="bottom-nav__item"
@@ -336,13 +334,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             data-testid="bottom-nav-notifications"
             aria-label={`اعلان‌ها (${unreadCount} خوانده‌نشده)`}
           >
-            <Bell size={19} />
-            <span>اعلان‌ها</span>
+            <Bell size={21} />
             {unreadCount > 0 && <span className="bottom-nav__badge bottom-nav__badge--dot" />}
           </button>
           <button className="bottom-nav__item" onClick={() => setSidebarOpen(true)} data-testid="bottom-nav-menu" aria-label="بازکردن منو">
-            <Menu size={19} />
-            <span>منو</span>
+            <Menu size={21} />
           </button>
         </div>
       </nav>

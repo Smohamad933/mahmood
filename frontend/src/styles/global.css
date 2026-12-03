@@ -1435,62 +1435,80 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 /* نوار ناوبری مینیمال موبایل */
 .bottom-nav {
   position: fixed;
-  inset-inline: 12px;
-  bottom: 10px;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  inset-inline: 14px;
+  bottom: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 44;
   display: none;
   pointer-events: none;
 }
+/* پیل شیشه‌ای روشن به سبک رفرنس ناوبری مینیمال */
 .bottom-nav__inner {
   pointer-events: auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 4px;
-  background: rgb(15 23 42 / 0.94);
-  border: 1px solid var(--lapis-deep);
-  border-radius: 22px;
-  padding: 6px 8px;
-  box-shadow: var(--shadow-dark);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  display: flex; align-items: center;
+  gap: 2px;
+  background: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  padding: 7px 10px;
+  box-shadow: 0 16px 38px rgb(15 23 42 / 0.16), 0 2px 8px rgb(15 23 42 / 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
 }
 .bottom-nav__item {
   position: relative;
   flex: 1;
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 7px 2px;
+  height: 48px;
+  display: flex; align-items: center; justify-content: center;
   border: 0; background: transparent;
-  border-radius: 14px;
-  color: #94a3b8;
-  font-size: 9.5px; font-weight: 700;
+  border-radius: 999px;
+  color: #64748b;
   text-decoration: none;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
 }
-.bottom-nav__item:hover { color: #d7e5ef; }
-.bottom-nav__item--active { color: #f8fafc; background: rgb(255 255 255 / 0.1); }
+.bottom-nav__item svg { width: 21px; height: 21px; }
+.bottom-nav__item:active { transform: scale(0.93); }
+/* آیتم فعال: کپسول سفید شناور با سایهٔ نرم */
+.bottom-nav__item--active {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 0.13), 0 0 0 1px rgb(226 232 240 / 0.85);
+}
+.bottom-nav__item--active svg { width: 22px; height: 22px; }
+/* دکمهٔ مرکزی: دایرهٔ گرادیانی برجسته */
 .bottom-nav__item--fab {
   flex: 0 0 auto;
-  width: 48px; height: 48px;
-  justify-content: center;
-  margin: 0 3px;
-  background: var(--brand-strong);
-  color: #fff;
-  border-radius: 17px;
+  width: 58px;
   font-size: 0;
-  box-shadow: 0 6px 16px rgb(8 145 178 / 0.4);
 }
+.bottom-nav__item--fab svg {
+  width: 54px; height: 54px;
+  padding: 15px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #2dd4de 0%, var(--brand) 52%, #0e7490 100%);
+  color: #fff;
+  box-shadow: 0 12px 26px rgb(8 145 178 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  transform: translateY(-5px);
+}
+.bottom-nav__item--fab:active svg { transform: translateY(-5px) scale(0.94); }
 .bottom-nav__badge {
-  position: absolute; top: 1px;
-  inset-inline-start: calc(50% + 6px);
-  background: var(--brand);
+  position: absolute; top: 0;
+  inset-inline-start: calc(50% + 5px);
+  min-width: 17px; height: 17px;
+  padding: 0 4px;
+  background: var(--danger-strong);
+  border: 2px solid #fff;
   color: #fff;
   border-radius: 999px;
-  padding: 0 6px;
   font-size: 9px; font-weight: 800;
-  line-height: 1.6;
+  line-height: 1;
+  display: grid; place-items: center;
+  direction: ltr;
 }
-.bottom-nav__badge--dot { width: 9px; height: 9px; padding: 0; inset-inline-start: calc(50% + 4px); background: var(--danger-strong); }
+.bottom-nav__badge--dot { min-width: 10px; width: 10px; height: 10px; padding: 0; top: 6px; inset-inline-start: calc(50% + 4px); }
 
 .sidebar-backdrop {
   position: fixed; inset: 0;
