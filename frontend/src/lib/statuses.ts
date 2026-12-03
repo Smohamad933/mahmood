@@ -19,18 +19,18 @@ export interface StatusMeta {
 }
 
 export const STATUS_META: Record<OrderStatus, StatusMeta> = {
-  AWAITING_WORKSHOP_REVIEW: { label: 'منتظر بررسی کارگاه', solidBg: '#00529c', fg: '#00529c', bg: '#e4eef7', line: '#bcd6ec', icon: 'Search' },
-  WAITING_FOR_STORE_INFO: { label: 'منتظر اطلاعات تکمیلی مغازه', solidBg: '#b9791b', fg: '#9a6212', bg: '#faf0da', line: '#ecd6a7', icon: 'MessageCircleQuestion' },
-  DESIGN_IN_PROGRESS: { label: 'در حال طراحی', solidBg: '#2b9aac', fg: '#146473', bg: '#e3f2f4', line: '#bfe0e5', icon: 'PenTool' },
-  AWAITING_STORE_DESIGN_APPROVAL: { label: 'منتظر تأیید طرح شعبه', solidBg: '#2f4d8a', fg: '#2f4d8a', bg: '#e6eaf4', line: '#c3cde6', icon: 'Stamp' },
+  AWAITING_WORKSHOP_REVIEW: { label: 'منتظر بررسی کارگاه', solidBg: '#3e6fc4', fg: '#3e6fc4', bg: '#e8eef9', line: '#c6d7f0', icon: 'Search' },
+  WAITING_FOR_STORE_INFO: { label: 'منتظر اطلاعات تکمیلی مغازه', solidBg: '#c07a1c', fg: '#a16410', bg: '#faf0da', line: '#ecd6a7', icon: 'MessageCircleQuestion' },
+  DESIGN_IN_PROGRESS: { label: 'در حال طراحی', solidBg: '#2e9eb5', fg: '#17606f', bg: '#e4f2f5', line: '#c3e2e8', icon: 'PenTool' },
+  AWAITING_STORE_DESIGN_APPROVAL: { label: 'منتظر تأیید طرح شعبه', solidBg: '#4459a8', fg: '#3a4c93', bg: '#e9ecf7', line: '#c9d1ec', icon: 'Stamp' },
   DESIGN_REVISION_REQUESTED: { label: 'طرح برای اصلاح برگشته', solidBg: '#c25e00', fg: '#a35207', bg: '#fdeee0', line: '#f1cfaf', icon: 'Undo2' },
-  IN_PRODUCTION: { label: 'در حال ساخت', solidBg: '#8a5a2b', fg: '#7a4d24', bg: '#f6ebdd', line: '#e4c9a8', icon: 'Hammer' },
-  READY_TO_SHIP: { label: 'آمادهٔ ارسال', solidBg: '#0e8273', fg: '#0e8273', bg: '#e0f1ee', line: '#b3dbd4', icon: 'PackageCheck' },
-  SHIPPED: { label: 'ارسال‌شده', solidBg: '#3b82c4', fg: '#2a5f8f', bg: '#e5eef7', line: '#bed4e6', icon: 'Truck' },
+  IN_PRODUCTION: { label: 'در حال ساخت', solidBg: '#9c6a4e', fg: '#855539', bg: '#f4eae2', line: '#e4cec0', icon: 'Hammer' },
+  READY_TO_SHIP: { label: 'آمادهٔ ارسال', solidBg: '#1f8a63', fg: '#1f8a63', bg: '#e3f2eb', line: '#b7ddcd', icon: 'PackageCheck' },
+  SHIPPED: { label: 'ارسال‌شده', solidBg: '#2e77b0', fg: '#2e77b0', bg: '#e7f0f8', line: '#c2d9ee', icon: 'Truck' },
   RECEIVED: { label: 'دریافت‌شده توسط شعبه', solidBg: '#2e9e52', fg: '#1e7d42', bg: '#e4f2e7', line: '#b9dcc1', icon: 'PackageOpen' },
-  COMPLETED: { label: 'تکمیل و آرشیو', solidBg: '#1e3448', fg: '#1e3448', bg: '#e4e9ec', line: '#c5d0d6', icon: 'Archive' },
-  REJECTED: { label: 'ردشده', solidBg: '#a82d25', fg: '#a82d25', bg: '#fae4e2', line: '#ecbcb8', icon: 'XCircle' },
-  CANCELLED: { label: 'لغوشده', solidBg: '#6f6a61', fg: '#6b6257', bg: '#efece6', line: '#d6cfc2', icon: 'Ban' },
+  COMPLETED: { label: 'تکمیل و آرشیو', solidBg: '#1b2440', fg: '#1b2440', bg: '#e5e8ef', line: '#c6ccd8', icon: 'Archive' },
+  REJECTED: { label: 'ردشده', solidBg: '#c24239', fg: '#c24239', bg: '#fae7e5', line: '#ecc7c3', icon: 'XCircle' },
+  CANCELLED: { label: 'لغوشده', solidBg: '#6f7480', fg: '#5d6270', bg: '#eceef1', line: '#d3d6dc', icon: 'Ban' },
 };
 
 /** مراحل گردش کار برای نمایش گام‌به‌گام (بخش ۶ سند) */
