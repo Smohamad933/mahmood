@@ -1518,7 +1518,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
     z-index: 46;
   }
   .app-sidebar--open { transform: translateX(0); }
-  .app-header__icon-btn--mobile { display: grid; }
   .login-page { grid-template-columns: 1fr; }
   .login-showcase { display: none; }
   .app-header { padding: 0 14px; gap: 8px; }
@@ -1529,8 +1528,8 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
   .action-widget__bar-label--end { display: none; }
 
   /* جای خالی زیر نوار ناوبری */
-  .app-main { padding-bottom: 86px; }
-  .dashboard-page, .orders-page, .admin-page, .order-detail-page { padding-inline: 14px; padding-bottom: 96px; }
+  .app-main { padding-bottom: 100px; }
+  .dashboard-page, .orders-page, .admin-page, .order-detail-page { padding-inline: 14px; padding-bottom: 108px; }
 
   /* گام‌های ویزارد: ردیف افقی مینیمال */
   .order-form-wizard { grid-template-columns: 1fr; }
@@ -1561,6 +1560,14 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
   .action-widget__big-num { font-size: 30px; }
   .form-field__control { font-size: 16px; } /* جلوگیری از زوم iOS روی فوکوس */
   .form-row, .form-row--3, .form-row--2 { grid-template-columns: 1fr; }
+  /* هدر فشرده: فقط جست‌وجو + زنگ + آواتار */
+  .app-header__date, .user-chip__text, .user-chip > svg { display: none; }
+  .user-chip { padding: 4px; gap: 0; }
+  .app-header__search { padding: 8px 14px; }
+  /* دکمه‌های اقدام تمام‌عرض */
+  .action-bar__label { width: 100%; }
+  .action-bar .btn { flex: 1 1 100%; justify-content: center; }
+  .dashboard-page, .orders-page, .admin-page, .order-detail-page { padding-bottom: 118px; }
 }
 
 /* =====================================================================
@@ -1904,4 +1911,44 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 @media (max-width: 860px) {
   .action-widget { padding: 14px 15px 12px; }
   .action-widget__sub { white-space: normal; }
+}
+
+/* =====================================================================
+   اصلاحات موبایل نسخهٔ ۲ — هدر مینیمال، تایم‌لاین چیپی، دکمهٔ بستن کشو
+   ===================================================================== */
+
+.app-header__date { white-space: nowrap; }
+.app-header__search input { min-width: 0; }
+
+/* دکمهٔ بستن کشوی منو (فقط در حالت کشو نمایش داده می‌شود) */
+.app-sidebar__close { display: none; }
+
+@media (max-width: 860px) {
+  /* هدر: جست‌وجو کل عرض را می‌گیرد؛ منو و اعلان از نوار پایین در دسترس‌اند */
+  .app-header__spacer { display: none; }
+  .app-header__search { min-width: 0; }
+  .app-sidebar__close {
+    display: grid; place-items: center;
+    margin-inline-start: auto;
+    width: 32px; height: 32px; border-radius: 10px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.07);
+    color: #cbd5e1; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* تایم‌لاین گردش‌کار در موبایل: چیپ‌های ردیف‌شونده به‌جای نوار افقی بریده‌بریده */
+  .workflow-stepper { flex-wrap: wrap; gap: 8px; padding: 14px 16px; overflow-x: visible; }
+  .workflow-step {
+    flex: 0 0 auto; min-width: 0;
+    flex-direction: row; gap: 8px;
+    padding: 4px 5px 4px 13px;
+    background: var(--surface-deep);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .workflow-step__line, .workflow-step__desc, .workflow-step__index { display: none; }
+  .workflow-step__dot { width: 24px; height: 24px; border-width: 1.5px; }
+  .workflow-step__dot svg { width: 12px; height: 12px; }
+  .workflow-step__label { font-size: 10px; white-space: nowrap; }
+  .workflow-step--current { background: var(--brand-soft); border-color: rgb(8 145 178 / 0.4); }
 }

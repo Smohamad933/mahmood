@@ -78,8 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="app-sidebar__subtitle">سامانهٔ مدیریت سفارش</div>
           </div>
           <button
-            className="app-header__icon-btn app-header__icon-btn--mobile"
-            style={{ marginInlineStart: 'auto', background: 'transparent', color: 'var(--ink-3)', borderColor: 'var(--line)' }}
+            className="app-sidebar__close"
             onClick={() => setSidebarOpen(false)}
             aria-label="بستن منو"
           >
@@ -197,7 +196,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-expanded={userMenuOpen}
             >
               {currentUser && <Avatar user={currentUser} size="sm" />}
-              <span style={{ textAlign: 'start' }}>
+              <span className="user-chip__text" style={{ textAlign: 'start' }}>
                 <span className="user-chip__name">{currentUser?.name}</span>
                 <br />
                 <span className="user-chip__role">{currentUser?.jobTitle}</span>
