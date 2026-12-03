@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import {
+  UserMultipleIcon as Users,
   ChatBotIcon as Bot,
   Tick01Icon as Check,
   Copy01Icon as Copy,
@@ -19,6 +20,7 @@ import {
 import { useStore } from '../lib/store';
 import { toast } from '../lib/toast';
 import { APP_VERSION, FONT_OPTIONS, applyFontSetting, registerCustomFont } from '../lib/root';
+import { sha256Hex } from '../lib/root';
 import {
   DEFAULT_SYSTEM_CONFIG, getSystemConfig, saveSystemConfig,
   type SystemConfig,
@@ -31,7 +33,36 @@ import {
 // =====================================================================
 
 export function SystemSettingsPage() {
-  const { currentUser } = useStore();
+  const { state, currentUser, actions } = useStore();
+
+  // فرم احراز حساب مدیر اصلی (فقط اپراتور سامانه)
+  const [adminName, setAdminName] = useState('');
+  const [adminUsername, setAdminUsername] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminError, setAdminError] = useState<string | null>(null);
+
+  const createRootAdmin = async () => {
+    if (!adminName.trim() || !adminUsername.trim() || adminPassword.length < 4) {
+      setAdminError('نام، نام کاربری و رمز (حداقل ۴ نویسه) را کامل کنید.');
+      return;
+    }
+    const taken = state.users.some((u) => u.username?.toLowerCase() === adminUsername.trim().toLowerCase());
+    if (taken) {
+      setAdminError('این نام کاربری قبلاً گرفته شده است.');
+      return;
+    }
+    const hash = await sha256Hex(adminPassword);
+    actions.createAccount({
+      name: adminName,
+      username: adminUsername,
+      passwordHash: hash,
+      role: 'ADMIN',
+      branchId: state.branches[0]?.id ?? '',
+      jobTitle: 'مدیر سامانه',
+    });
+    setAdminName(''); setAdminUsername(''); setAdminPassword(''); setAdminError(null);
+    toast('حساب مدیر اصلی احراز شد؛ از پنل مدیریت می‌توانید حساب بقیهٔ کاربران را بسازید', 'success');
+  };
   const [config, setConfig] = useState<SystemConfig>(getSystemConfig);
   const fontInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -57,6 +88,9 @@ export function SystemSettingsPage() {
         <h1 className="page-heading__title">تنظیمات سامانه</h1>
         <span className="chip chip--gold">نسخهٔ رسمی {faVersion(APP_VERSION)}</span>
         <span className="page-heading__spacer" />
+        <button className="btn btn--ghost btn--sm" onClick={() => { actions.resetDemo(); }} data-testid="system-reset-demo" title="بازنشانی دادهٔ محلی سامانه">
+          بازنشانی دادهٔ محلی
+        </button>
         <button className="btn btn--ghost btn--sm" onClick={() => { setConfig({ ...DEFAULT_SYSTEM_CONFIG }); applyFontSetting(DEFAULT_SYSTEM_CONFIG.fontId); }}>
           <RefreshCw size={13} />
           بازنشانی به پیش‌فرض
@@ -478,6 +512,36 @@ export function SystemSettingsPage() {
             >
               <Check size={14} />
               علامت‌گذاری «راه‌اندازی شد»
+            </button>
+          </div>
+
+          <div className="db-admin-setup" data-testid="system-admin-setup">
+            <div className="db-admin-setup__title">
+              <Users size={15} />
+              احراز حساب مدیر اصلی
+            </div>
+            <p className="db-admin-setup__hint">
+              پس از اتصال دیتابیس، نخستین حساب مدیر را بسازید. از این پس مدیر مرکزی با همان حساب وارد می‌شود
+              و حساب کاربران دیگر را از بخش «کاربران و شعبه‌ها» ایجاد می‌کند.
+            </p>
+            <div className="form-row form-row--3">
+              <div className="login-form__field">
+                <label className="login-form__label" htmlFor="system-admin-name">نام کامل مدیر</label>
+                <input id="system-admin-name" className="form-field__control" value={adminName} onChange={(e) => { setAdminName(e.target.value); setAdminError(null); }} data-testid="system-admin-name" />
+              </div>
+              <div className="login-form__field">
+                <label className="login-form__label" htmlFor="system-admin-username">نام کاربری</label>
+                <input id="system-admin-username" className="form-field__control" dir="ltr" style={{ textAlign: 'left' }} value={adminUsername} onChange={(e) => { setAdminUsername(e.target.value); setAdminError(null); }} data-testid="system-admin-username" />
+              </div>
+              <div className="login-form__field">
+                <label className="login-form__label" htmlFor="system-admin-password">رمز عبور</label>
+                <input id="system-admin-password" className="form-field__control" type="password" dir="ltr" style={{ textAlign: 'left' }} value={adminPassword} onChange={(e) => { setAdminPassword(e.target.value); setAdminError(null); }} data-testid="system-admin-password" />
+              </div>
+            </div>
+            {adminError && <p className="form-field__error" role="alert">{adminError}</p>}
+            <button className="btn btn--gold btn--sm" onClick={() => { void createRootAdmin(); }} data-testid="system-admin-create">
+              <Check size={14} />
+              ایجاد و احراز حساب مدیر
             </button>
           </div>
         </div>

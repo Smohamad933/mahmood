@@ -366,22 +366,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
   margin-bottom: 12px;
 }
 
-.login-demo-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.login-demo-chip {
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 12px;
-  background: var(--surface-deep);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  cursor: pointer; text-align: start;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-.login-demo-chip:hover {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-.login-demo-chip__name { font-size: 12.5px; font-weight: 700; }
-.login-demo-chip__role { font-size: 10.5px; color: var(--ink-3); }
 
 /* پنل نمایشی سمت چپ — بلوک تیرهٔ سرمه‌ای با نقش‌مایهٔ نقطه‌ای */
 .login-showcase {
@@ -1621,7 +1605,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 }
 
 @media (max-width: 560px) {
-  .login-demo-chips { grid-template-columns: 1fr; }
   .dashboard-summary { grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat-card__value { font-size: 26px; }
   .chat-bubble { max-width: 92%; }
@@ -2108,4 +2091,31 @@ img { max-width: 100%; }
   /* ویجت‌های داشبورد نفس بکشند */
   .dashboard-summary { gap: 8px; }
   .stat-card { padding: 14px 14px; }
+}
+
+/* =====================================================================
+   حساب من + احراز حساب مدیر — نسخهٔ فاینال
+   ===================================================================== */
+.avatar--img { object-fit: cover; }
+.account-avatar-body {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  text-align: center;
+}
+.account-avatar-body .btn { width: 100%; justify-content: center; }
+
+.db-admin-setup {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.db-admin-setup__title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 800; color: var(--ink);
+  margin-bottom: 6px;
+}
+.db-admin-setup__hint {
+  font-size: 11.5px; color: var(--ink-3); line-height: 2;
+  margin: 0 0 12px;
 }

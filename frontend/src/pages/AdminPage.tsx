@@ -12,13 +12,16 @@ import { Avatar, EmptyState } from '../components/ui';
 import { faNum, maskPhone } from '../lib/fa';
 import { fmtJalaliTime } from '../lib/jalali';
 import { EVENT_LABEL, TYPE_LABEL } from '../lib/statuses';
+import { toast } from '../lib/toast';
+import { sha256Hex } from '../lib/root';
+import { Tick01Icon as Check } from 'hugeicons-react';
 
 // =====================================================================
 // پنل مدیریت — فقط مدیر مرکزی (بخش ۴.۳ و ۱۶.۷: admin-page)
 // =====================================================================
 
 export function AdminPage() {
-  const { state, currentUser } = useStore();
+  const { state, currentUser, actions } = useStore();
 
   const recentEvents = useMemo(() => {
     return state.orders
@@ -26,6 +29,14 @@ export function AdminPage() {
       .sort((a, b) => Date.parse(b.e.at) - Date.parse(a.e.at))
       .slice(0, 12);
   }, [state]);
+
+  const [newName, setNewName] = useState('');
+  const [newUsername, setNewUsername] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newRole, setNewRole] = useState<'ADMIN' | 'STORE' | 'WORKSHOP'>('STORE');
+  const [newBranch, setNewBranch] = useState('loc-valiasr');
+  const [newPhone, setNewPhone] = useState('');
+  const [newError, setNewError] = useState<string | null>(null);
 
   if (!currentUser?.isAdmin) {
     return (
@@ -53,6 +64,76 @@ export function AdminPage() {
 
       <div className="dashboard-grid">
         <div className="stack">
+          <div className="card" data-testid="admin-create-card">
+            <div className="card__header">
+              <UserRound size={16} style={{ color: 'var(--gold-strong)' }} />
+              <span className="card__title">ایجاد حساب کاربری جدید</span>
+              <span className="card__spacer" />
+              <span className="card__hint">رمز اولیه را به کاربر بدهید؛ کاربر پس از اولین ورود می‌تواند رمز و عکس خود را تغییر دهد</span>
+            </div>
+            <div className="card__body">
+              <div className="form-row form-row--2">
+                <div className="login-form__field">
+                  <label className="login-form__label" htmlFor="admin-new-name">نام و نام خانوادگی</label>
+                  <input id="admin-new-name" className="form-field__control" value={newName} onChange={(e) => { setNewName(e.target.value); setNewError(null); }} data-testid="admin-new-name" />
+                </div>
+                <div className="login-form__field">
+                  <label className="login-form__label" htmlFor="admin-new-phone">شمارهٔ موبایل (اختیاری)</label>
+                  <input id="admin-new-phone" className="form-field__control" dir="ltr" style={{ textAlign: 'left' }} value={newPhone} onChange={(e) => { setNewPhone(e.target.value); setNewError(null); }} data-testid="admin-new-phone" />
+                </div>
+                <div className="login-form__field">
+                  <label className="login-form__label" htmlFor="admin-new-username">نام کاربری</label>
+                  <input id="admin-new-username" className="form-field__control" dir="ltr" style={{ textAlign: 'left' }} value={newUsername} onChange={(e) => { setNewUsername(e.target.value); setNewError(null); }} data-testid="admin-new-username" />
+                </div>
+                <div className="login-form__field">
+                  <label className="login-form__label" htmlFor="admin-new-password">رمز عبور اولیه</label>
+                  <input id="admin-new-password" className="form-field__control" type="text" dir="ltr" style={{ textAlign: 'left' }} value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setNewError(null); }} data-testid="admin-new-password" />
+                </div>
+                <div className="login-form__field">
+                  <label className="login-form__label" htmlFor="admin-new-role">نقش</label>
+                  <select id="admin-new-role" className="form-field__control" value={newRole} onChange={(e) => setNewRole(e.target.value as 'ADMIN' | 'STORE' | 'WORKSHOP')} data-testid="admin-new-role">
+                    <option value="STORE">کارمند شعبه</option>
+                    <option value="WORKSHOP">کارگاه</option>
+                    <option value="ADMIN">مدیر مرکزی</option>
+                  </select>
+                </div>
+                {newRole !== 'ADMIN' && (
+                  <div className="login-form__field">
+                    <label className="login-form__label" htmlFor="admin-new-branch">شعبه</label>
+                    <select id="admin-new-branch" className="form-field__control" value={newBranch} onChange={(e) => setNewBranch(e.target.value)} data-testid="admin-new-branch">
+                      {state.branches.map((b) => (
+                        <option key={b.id} value={b.id}>{b.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+              {newError && <p className="form-field__error" role="alert">{newError}</p>}
+              <button
+                className="btn btn--primary"
+                data-testid="admin-create-button"
+                onClick={() => { void (async () => {
+                  if (!newName.trim() || !newUsername.trim() || newPassword.length < 4) {
+                    setNewError('نام، نام کاربری و رمز اولیه (حداقل ۴ نویسه) را کامل کنید.');
+                    return;
+                  }
+                  const taken = state.users.some((u) => u.username?.toLowerCase() === newUsername.trim().toLowerCase());
+                  if (taken) { setNewError('این نام کاربری قبلاً گرفته شده است.'); return; }
+                  const hash = await sha256Hex(newPassword);
+                  actions.createAccount({
+                    name: newName, username: newUsername, passwordHash: hash,
+                    role: newRole, branchId: newRole === 'ADMIN' ? '' : newBranch, phone: newPhone,
+                  });
+                  toast(`حساب ${newUsername} ساخته شد`, 'success');
+                  setNewName(''); setNewUsername(''); setNewPassword(''); setNewPhone(''); setNewError(null);
+                })(); }}
+              >
+                <Check size={15} />
+                ایجاد حساب
+              </button>
+            </div>
+          </div>
+
           <div className="card" data-testid="admin-users-table">
             <div className="card__header">
               <Users size={16} style={{ color: 'var(--gold-strong)' }} />

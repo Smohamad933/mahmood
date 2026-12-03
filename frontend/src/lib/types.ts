@@ -44,6 +44,14 @@ export interface DemoUser {
   jobTitle: string;
   /** رنگ آواتار */
   hue: number;
+  /** نام کاربری برای ورود (به‌جای شمارهٔ موبایل) */
+  username?: string;
+  /** هش SHA-256 رمز عبور — هرگز متن خام ذخیره نمی‌شود */
+  passwordHash?: string;
+  /** عکس پروفایل اختیاری (dataURL) */
+  avatarUrl?: string;
+  /** آیا کاربر قبلاً وارد شده است (برای راهنمای اولین ورود) */
+  everLoggedIn?: boolean;
 }
 
 export interface CustomerInfo {

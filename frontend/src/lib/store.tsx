@@ -77,6 +77,10 @@ export interface CreateOrderInput {
 export interface StoreActions {
   login: (userId: string) => void;
   logout: () => void;
+  /** به‌روزرسانی حساب کاربری جاری: نام کاربری، هش رمز یا عکس پروفایل */
+  updateAccount: (userId: string, patch: { username?: string; passwordHash?: string; avatarUrl?: string | null }) => void;
+  /** ساخت حساب کاربری جدید (توسط مدیر) — هش رمز پیش‌محاسبه‌شده دریافت می‌کند */
+  createAccount: (input: { name: string; username: string; passwordHash: string; role: 'ADMIN' | 'STORE' | 'WORKSHOP'; branchId: string; phone?: string; jobTitle?: string }) => DemoUser;
   resetDemo: () => void;
   createOrder: (input: CreateOrderInput) => Order;
   acceptOrder: (publicId: string) => void;
@@ -157,8 +161,46 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // ---------------- اکشن‌ها ----------------
 
   const actions: StoreActions = useMemo(() => ({
-    login: (userId) => setState((s) => ({ ...s, currentUserId: userId })),
+    login: (userId) => setState((s) => ({
+      ...s,
+      currentUserId: userId,
+      users: s.users.map((u) => (u.id === userId && !u.everLoggedIn ? { ...u, everLoggedIn: true } : u)),
+    })),
     logout: () => setState((s) => ({ ...s, currentUserId: null })),
+    updateAccount: (userId, patch) => {
+      setState((s) => ({
+        ...s,
+        users: s.users.map((u) => {
+          if (u.id !== userId) return u;
+          const next = { ...u };
+          if (patch.username !== undefined) next.username = patch.username.trim();
+          if (patch.passwordHash !== undefined) next.passwordHash = patch.passwordHash;
+          if (patch.avatarUrl !== undefined) next.avatarUrl = patch.avatarUrl ?? undefined;
+          return next;
+        }),
+      }));
+    },
+    createAccount: (input) => {
+      let created!: DemoUser;
+      setState((s) => {
+        created = {
+          id: `u-${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`,
+          publicId: `01JNEWUSER${String(Date.now()).padStart(18, '0')}`.slice(0, 26),
+          name: input.name.trim(),
+          phone: input.phone?.trim() ?? '',
+          role: input.role,
+          branchId: input.branchId,
+          isAdmin: input.role === 'ADMIN',
+          isBranchManager: false,
+          jobTitle: input.jobTitle?.trim() ?? (input.role === 'ADMIN' ? 'مدیر' : input.role === 'WORKSHOP' ? 'کارگاه' : 'کارمند شعبه'),
+          hue: Math.floor(Math.random() * 360),
+          username: input.username.trim(),
+          passwordHash: input.passwordHash,
+        };
+        return { ...s, users: [...s.users, created] };
+      });
+      return created;
+    },
     resetDemo: () => {
       localStorage.removeItem(STORAGE_KEY);
       setState(buildInitialState());

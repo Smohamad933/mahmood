@@ -11,13 +11,13 @@ import {
   Logout01Icon as LogOut,
   Menu01Icon as Menu,
   Add01Icon as Plus,
-  RefreshIcon as RefreshCw,
   Settings02Icon as Settings2,
   Shield02Icon as ShieldCheck,
   SparklesIcon as Sparkles,
   StampIcon as Stamp,
   Undo02Icon as Undo2,
   UserIcon as UserRound,
+  UserCircleIcon as UserCircle,
   UserMultipleIcon as Users,
   Cancel01Icon as X,
 } from 'hugeicons-react';
@@ -144,16 +144,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="app-sidebar__footer">
           <div className="app-sidebar__footer-title">گالری میناکاری</div>
-          <div className="app-sidebar__footer-text">معماری یکپارچهٔ ماژولار؛ دادهٔ نمایشی در مرورگر شما ذخیره می‌شود.</div>
+          <div className="app-sidebar__footer-text">معماری یکپارچهٔ ماژولار؛ داده‌ها به‌صورت امن در مرورگر ذخیره می‌شود.</div>
           <span className="app-sidebar__footer-version">نسخهٔ رسمی {APP_VERSION.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])}</span>
-          <button
-            className="app-sidebar__footer-btn"
-            onClick={() => { actions.resetDemo(); }}
-            title="بازنشانی دادهٔ نمایشی"
-          >
-            <RefreshCw size={13} />
-            بازنشانی دادهٔ دمو
-          </button>
         </div>
       </aside>
 
@@ -224,18 +216,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <div className="user-menu__name">{currentUser?.name}</div>
                     <div className="user-menu__meta">{currentUser?.jobTitle}</div>
                   </div>
-                  <div className="user-menu__label">ورود نمایشی با کاربر دیگر</div>
-                  {state.users.filter((u) => u.role !== 'ROOT').map((u) => (
-                    <button
-                      key={u.id}
-                      className="user-menu__item"
-                      onClick={() => { actions.login(u.id); setUserMenuOpen(false); navigate('/'); }}
-                    >
-                      <Avatar user={u} size="sm" />
-                      {u.name}
-                      <span className="text-muted" style={{ marginInlineStart: 'auto' }}>{u.jobTitle}</span>
+                  {currentUser?.role !== 'ROOT' && (
+                    <button className="user-menu__item" onClick={() => { setUserMenuOpen(false); navigate('/account'); }} data-testid="user-menu-account">
+                      <UserCircle size={15} />
+                      حساب من و رمز عبور
                     </button>
-                  ))}
+                  )}
                   <hr className="hairline" style={{ margin: '6px 0' }} />
                   <button className="user-menu__item user-menu__item--danger" onClick={() => { actions.logout(); navigate('/login'); }}>
                     <LogOut size={15} />

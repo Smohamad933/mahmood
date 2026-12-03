@@ -69,6 +69,16 @@ export function PriorityBadge({ priority }: { priority: OrderPriority }) {
 
 export function Avatar({ user, size }: { user: DemoUser; size?: 'sm' | 'lg' }) {
   const initials = user.name.split(' ').map((p) => p[0]).slice(0, 2).join('');
+  if (user.avatarUrl) {
+    return (
+      <img
+        src={user.avatarUrl}
+        alt=""
+        aria-hidden="true"
+        className={`avatar avatar--img ${size ? `avatar--${size}` : ''}`}
+      />
+    );
+  }
   return (
     <span
       className={`avatar ${size ? `avatar--${size}` : ''}`}
