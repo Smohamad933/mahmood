@@ -68,6 +68,10 @@ export interface CreateOrderInput {
   sizeNote?: string;
   initialWeight?: number;
   dueDate?: string;
+  /** عکس طرح پیشنهادی (دمو: dataURL یا مسیر عمومی) */
+  proposedImage?: string;
+  /** ویس توضیحات ضبط‌شده روی سفارش */
+  proposedVoice?: { audioUrl: string; durationSeconds: number };
 }
 
 export interface StoreActions {
@@ -192,6 +196,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           title: input.title.trim(),
           description: input.description,
           purpose: input.purpose,
+          proposedImage: input.proposedImage,
+          proposedVoice: input.proposedVoice,
           customer,
           originBranchId: user.branchId,
           workshopId: 'loc-workshop',

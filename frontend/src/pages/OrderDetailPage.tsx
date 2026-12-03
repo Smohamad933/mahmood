@@ -16,6 +16,7 @@ import {
 import { toast } from '../lib/toast';
 import { faNum, faWeight } from '../lib/fa';
 import { dayLabel, fmtClock, fmtJalali, fmtJalaliTime, fmtTime, fmtRemaining } from '../lib/jalali';
+import { gramToSoot, sootToGram } from '../lib/weight';
 import { EVENT_LABEL, STATUS_META } from '../lib/statuses';
 import { WorkflowStepper } from '../components/WorkflowStepper';
 
@@ -394,7 +395,7 @@ function isTerminalLike(s: OrderStatus) {
 function OverviewTab({
   order, escalated, remaining, onLightbox,
 }: {
-  order: { publicId: string; orderNumber: string; type: string; title: string; description?: string; purpose?: string; customer?: { name: string; phone: string }; createdAt: string; dueDate?: string; product: { title: string; productType?: string; description?: string; karat?: string; sizeNote?: string }; measurements: { id: string; kind: 'INITIAL' | 'FINAL'; value: number; unit: string; note?: string; byId: string; at: string }[]; shippedAt?: string; receivedAt?: string; completedAt?: string; status: OrderStatus; originBranchId: string; workshopId: string; createdById: string; designs: { imageUrl?: string; versionNo: number; submittedAt: string }[] };
+  order: { publicId: string; orderNumber: string; type: string; title: string; description?: string; purpose?: string; customer?: { name: string; phone: string }; proposedImage?: string; proposedVoice?: { audioUrl: string; durationSeconds: number }; createdAt: string; dueDate?: string; product: { title: string; productType?: string; description?: string; karat?: string; sizeNote?: string }; measurements: { id: string; kind: 'INITIAL' | 'FINAL'; value: number; unit: string; note?: string; byId: string; at: string }[]; shippedAt?: string; receivedAt?: string; completedAt?: string; status: OrderStatus; originBranchId: string; workshopId: string; createdById: string; designs: { imageUrl?: string; versionNo: number; submittedAt: string }[] };
   escalated: boolean;
   remaining: string | null;
   onLightbox: (url: string) => void;
@@ -457,6 +458,26 @@ function OverviewTab({
                 <div style={{ fontSize: 13, lineHeight: 2.2, color: 'var(--ink-2)' }}>{order.description}</div>
               </>
             )}
+            {order.proposedImage && (
+              <>
+                <hr className="hairline" />
+                <div className="detail-section-title" style={{ marginBottom: 10 }}>طرح پیشنهادی ثبت‌کننده</div>
+                <img
+                  src={order.proposedImage}
+                  alt="طرح پیشنهادی"
+                  style={{ width: 132, height: 132, borderRadius: 16, objectFit: 'cover', border: '1px solid var(--line)', cursor: 'zoom-in' }}
+                  onClick={() => onLightbox(order.proposedImage!)}
+                  data-testid="order-proposed-image"
+                />
+              </>
+            )}
+            {order.proposedVoice && (
+              <>
+                <hr className="hairline" />
+                <div className="detail-section-title" style={{ marginBottom: 10 }}>ویس توضیحات ثبت‌کننده</div>
+                <VoicePlayer audioUrl={order.proposedVoice.audioUrl} durationSeconds={order.proposedVoice.durationSeconds} />
+              </>
+            )}
           </div>
         </div>
 
@@ -499,7 +520,7 @@ function OverviewTab({
             <span className="card__spacer" />
             {delta !== null && (
               <span className={`measurement-delta ${delta > 0 ? 'measurement-delta--up' : delta < 0 ? 'measurement-delta--down' : 'measurement-delta--same'}`}>
-                اختلاف: {delta > 0 ? '+' : ''}{faNum(delta, 2)} گرم
+                اختلاف: {delta > 0 ? '+' : ''}{faNum(gramToSoot(delta), 1)} سوت (≈ {faNum(delta, 2)} گرم)
               </span>
             )}
           </div>
@@ -508,11 +529,11 @@ function OverviewTab({
               <div className="measurement-card order-measurements__initial">
                 <div className="measurement-card__label">وزن اولیه (برآورد)</div>
                 <div className="measurement-card__value">
-                  {initial ? faNum(initial.value, 2) : '—'} <small>گرم</small>
+                  {initial ? faNum(gramToSoot(initial.value), 1) : '—'} <small>{initial ? 'سوت' : ''}</small>
                 </div>
                 {initial && (
                   <div className="measurement-card__by">
-                    {userById(state, initial.byId)?.name} · {fmtJalali(initial.at)}
+                    ≈ {faNum(initial.value, 2)} گرم · {userById(state, initial.byId)?.name} · {fmtJalali(initial.at)}
                     {initial.note ? ` — ${initial.note}` : ''}
                   </div>
                 )}
@@ -520,11 +541,11 @@ function OverviewTab({
               <div className="measurement-card measurement-card--final order-measurements__final">
                 <div className="measurement-card__label">وزن نهایی (پس از تولید)</div>
                 <div className="measurement-card__value">
-                  {final ? faNum(final.value, 2) : 'ثبت نشده'} <small>{final ? 'گرم' : ''}</small>
+                  {final ? faNum(gramToSoot(final.value), 1) : 'ثبت نشده'} <small>{final ? 'سوت' : ''}</small>
                 </div>
                 {final && (
                   <div className="measurement-card__by">
-                    {userById(state, final.byId)?.name} · {fmtJalali(final.at)}
+                    ≈ {faNum(final.value, 2)} گرم · {userById(state, final.byId)?.name} · {fmtJalali(final.at)}
                     {final.note ? ` — ${final.note}` : ''}
                   </div>
                 )}
@@ -537,10 +558,10 @@ function OverviewTab({
                   className="form-field__control"
                   style={{ width: 150 }}
                   type="number"
-                  step="0.01"
+                  step="1"
                   min="0"
                   dir="ltr"
-                  placeholder="وزن نهایی (گرم)"
+                  placeholder="وزن نهایی (سوت)"
                   value={weightValue}
                   onChange={(e) => setWeightValue(e.target.value)}
                   data-testid="order-final-weight"
@@ -549,7 +570,7 @@ function OverviewTab({
                   className="btn btn--ghost btn--sm"
                   disabled={!weightValue || Number(weightValue) <= 0}
                   onClick={() => {
-                    actions.addMeasurement(order.publicId, 'FINAL', Number(weightValue));
+                    actions.addMeasurement(order.publicId, 'FINAL', sootToGram(Number(weightValue)));
                     setWeightValue('');
                     toast('وزن نهایی ثبت شد و اختلاف نمایش داده می‌شود');
                   }}

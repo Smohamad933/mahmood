@@ -8,7 +8,7 @@ import type {
 // شمارهٔ خوانای سفارش، زمان ISO-8601 UTC.
 // =====================================================================
 
-export const SEED_VERSION = 8;
+export const SEED_VERSION = 9;
 
 /** ساعت‌ها پیش از حالا به‌صورت ISO UTC — دادهٔ دمو همیشه تازه به نظر می‌رسد */
 const h = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
@@ -119,6 +119,8 @@ export function buildSeedOrders(): Order[] {
     createdAt: h(30),
     updatedAt: h(2),
     dueDate: new Date(Date.now() + 4 * 86400_000).toISOString(),
+    proposedImage: '/img/design-v1.jpg',
+    proposedVoice: { audioUrl: '/voice/msg-workshop-1.mp3', durationSeconds: 14 },
     product: {
       title: 'انگشتر میناکاری آبی لاجوردی',
       productType: 'انگشتر',
@@ -179,6 +181,7 @@ export function buildSeedOrders(): Order[] {
     createdAt: h(20),
     updatedAt: h(9),
     dueDate: new Date(Date.now() + 6 * 86400_000).toISOString(),
+    proposedImage: '/img/design-v2.jpg',
     product: {
       title: 'گردن‌آویز میناکاری فیروزه‌ای',
       productType: 'گردن‌آویز',
@@ -523,6 +526,7 @@ export function buildSeedOrders(): Order[] {
     createdById: 'u-negar',
     createdAt: h(140),
     updatedAt: h(120),
+    proposedVoice: { audioUrl: '/voice/msg-workshop-2.mp3', durationSeconds: 21 },
     product: { title: 'سرویس کامل میناکاری چهار تکه', productType: 'ست کامل' },
     rejectReason: 'ظرفیت کارگاه برای سرویس چهار تکه در مهلت ده روز تکمیل است؛ پیشنهاد می‌شود مهلت به سه هفته تغییر کند.',
     events: [
@@ -630,6 +634,7 @@ export function buildSeedOrders(): Order[] {
     createdAt: h(4),
     updatedAt: h(4),
     dueDate: new Date(Date.now() + 9 * 86400_000).toISOString(),
+    proposedImage: '/img/product-watch.jpg',
     product: {
       title: 'ساعت میناکاری صفحهٔ لاجوردی',
       description: 'قطر صفحه ۴۰ میلی‌متر، مکانیزم کوارتز، بند چرم',

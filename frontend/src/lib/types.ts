@@ -146,6 +146,10 @@ export interface Order {
   description?: string;
   purpose?: string;
   customer?: CustomerInfo;
+  /** عکس طرح پیشنهادی مشتری/شعبه هنگام ثبت سفارش (دمو: dataURL یا مسیر عمومی) */
+  proposedImage?: string;
+  /** ویس توضیحات ثبت‌شده روی سفارش */
+  proposedVoice?: { audioUrl: string; durationSeconds: number };
   originBranchId: string;
   workshopId: string;
   createdById: string;

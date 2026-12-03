@@ -1,26 +1,30 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, ArrowRight, Building2, Check, Gem, Package, Phone, Scale,
-  Store, Tag, UserRound, CheckCircle2,
+  ArrowLeft, ArrowRight, Building2, Check, Gem, ImagePlus, Mic, Package, Phone, Scale,
+  Square, Store, Tag, Trash2, UserRound, CheckCircle2,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
-import { JalaliPicker } from '../components/ui';
+import { JalaliPicker, VoicePlayer } from '../components/ui';
 import { toast } from '../lib/toast';
-import { faNum, faDigits, faWeight, isValidIranMobile, normalizePhone } from '../lib/fa';
+import { faNum, faDigits, isValidIranMobile, normalizePhone } from '../lib/fa';
 import { fmtJalali } from '../lib/jalali';
 import { PRIORITY_LABEL } from '../lib/statuses';
+import { sootToGram } from '../lib/weight';
 
 // =====================================================================
 // فرم ثبت سفارش (بخش ۱۶.۷: order-create-page, order-form)
+// ۴ گام: نوع و فوریت ← مشخصات سفارش (فشرده، فیلدها کنار هم) ←
+// توضیحات دقیق + عکس طرح پیشنهادی + ویس توضیحات ← بازبینی و ثبت.
+// وزن بر اساس «سوت» وارد می‌شود (۱ سوت ≈ ۰٫۰۴۶ گرم) و به گرم ذخیره می‌شود.
 // سفارش مشتری: نام و شمارهٔ مشتری الزامی. سفارش مغازه: بدون مشتری.
 // IDهای ثابت طبق بخش ۱۶.۸ سند.
 // =====================================================================
 
-type WizardStep = 0 | 1 | 2;
+type WizardStep = 0 | 1 | 2 | 3;
 
-const STEP_TITLES = ['نوع و فوریت', 'مشخصات سفارش', 'بازبینی و ثبت'];
+const STEP_TITLES = ['نوع و فوریت', 'مشخصات سفارش', 'توضیحات و طرح پیشنهادی', 'بازبینی و ثبت'];
 
 /** انواع محصول طلای میناکاری — سفارشی هم قابل انتخاب است */
 const PRODUCT_TYPES = [
@@ -42,19 +46,19 @@ export function OrderCreatePage() {
   const [description, setDescription] = useState('');
   const [productTitle, setProductTitle] = useState('');
   const [productType, setProductType] = useState('انگشتر');
-  const [productDescription, setProductDescription] = useState('');
   const [karat, setKarat] = useState('۱۸');
   const [sizeNote, setSizeNote] = useState('');
-  const [initialWeight, setInitialWeight] = useState('');
+  const [initialWeightSoot, setInitialWeightSoot] = useState('');
   const [dueDate, setDueDate] = useState<string | undefined>(undefined);
+  const [proposedImage, setProposedImage] = useState<string | undefined>(undefined);
+  const [voiceUrl, setVoiceUrl] = useState<string | undefined>(undefined);
+  const [voiceSeconds, setVoiceSeconds] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const branch = useMemo(
     () => state.branches.find((b) => b.id === currentUser?.branchId),
     [state.branches, currentUser],
   );
-  const canCreate = currentUser?.role === 'STORE' && !currentUser.isAdmin
-    || (currentUser?.role === 'STORE');
 
   const validateStep0 = () => true;
 
@@ -83,11 +87,12 @@ export function OrderCreatePage() {
       customerPhone: type === 'CUSTOMER' ? customerPhone : undefined,
       productTitle: productTitle.trim() || title.trim(),
       productType,
-      productDescription: productDescription.trim() || undefined,
       karat: karat.trim() || undefined,
       sizeNote: sizeNote.trim() || undefined,
-      initialWeight: initialWeight ? Number(initialWeight) : undefined,
+      initialWeight: initialWeightSoot ? sootToGram(Number(initialWeightSoot)) : undefined,
       dueDate,
+      proposedImage,
+      proposedVoice: voiceUrl ? { audioUrl: voiceUrl, durationSeconds: voiceSeconds } : undefined,
     });
     toast(`سفارش ${order.orderNumber} ثبت شد و برای بررسی کارگاه ارسال گردید`, 'success');
     navigate(`/orders/${order.publicId}`);
@@ -124,8 +129,8 @@ export function OrderCreatePage() {
             <button
               key={t}
               className={`wizard-step ${step === i ? 'wizard-step--active' : ''} ${step > i ? 'wizard-step--done' : ''}`}
-              onClick={() => { if (i === 0 || validateStep1()) setStep(i as WizardStep); }}
-              disabled={i === 2}
+              onClick={() => { if (i === 0 || i === 2 || validateStep1()) setStep(i as WizardStep); }}
+              disabled={i === 3}
             >
               <span className="wizard-step__num">{step > i ? <Check size={13} /> : faDigits(String(i + 1))}</span>
               {t}
@@ -147,7 +152,7 @@ export function OrderCreatePage() {
               {step === 0 && (
                 <motion.div key="s0" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
                   <div className="detail-section-title"><Tag size={14} /> نوع سفارش</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div className="form-row">
                     <button
                       type="button"
                       className={`type-option ${type === 'CUSTOMER' ? 'type-option--selected' : ''}`}
@@ -175,8 +180,8 @@ export function OrderCreatePage() {
                     </button>
                   </div>
 
-                  <div className="detail-section-title" style={{ marginTop: 22 }}><FlameIcon /> فوریت</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div className="detail-section-title" style={{ marginTop: 20 }}><FlameIcon /> فوریت</div>
+                  <div className="form-row">
                     <button
                       type="button"
                       className={`type-option ${priority === 'URGENT' ? 'type-option--selected' : ''}`}
@@ -199,11 +204,11 @@ export function OrderCreatePage() {
                     </button>
                   </div>
 
-                  <div className="detail-section-title" style={{ marginTop: 22 }}><Scale size={14} /> موعد تحویل (اختیاری)</div>
+                  <div className="detail-section-title" style={{ marginTop: 20 }}><Scale size={14} /> موعد تحویل (اختیاری)</div>
                   <JalaliPicker value={dueDate} onChange={setDueDate} />
                   <p className="form-field__hint">فوریت جایگزین موعد تحویل نیست؛ هر دو مفهوم جدا هستند.</p>
 
-                  <div style={{ marginTop: 26, display: 'flex', justifyContent: 'flex-start' }}>
+                  <div style={{ marginTop: 24, display: 'flex', justifyContent: 'flex-start' }}>
                     <button className="btn btn--primary" onClick={() => { validateStep0(); setStep(1); }}>
                       مرحلهٔ بعد
                       <ArrowLeft size={15} />
@@ -212,13 +217,13 @@ export function OrderCreatePage() {
                 </motion.div>
               )}
 
-              {/* گام ۲: مشخصات */}
+              {/* گام ۲: مشخصات سفارش — فشرده با فیلدهای کنار هم */}
               {step === 1 && (
                 <motion.div key="s1" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
                   {type === 'CUSTOMER' ? (
                     <>
                       <div className="detail-section-title"><UserRound size={14} /> اطلاعات مشتری</div>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 18 }}>
+                      <div className="form-row" style={{ marginBottom: 18 }}>
                         <div className="login-form__field" style={{ marginBottom: 0 }}>
                           <label className="login-form__label" htmlFor="order-customer-name">نام مشتری</label>
                           <input
@@ -228,9 +233,8 @@ export function OrderCreatePage() {
                             onChange={(e) => setCustomerName(e.target.value)}
                             placeholder="مثلاً پریسا کاویانی"
                             data-testid="order-customer-name"
-                            aria-describedby={errors.customerName ? 'order-customer-name-error' : undefined}
                           />
-                          {errors.customerName && <p className="form-field__error" id="order-customer-name-error">{errors.customerName}</p>}
+                          {errors.customerName && <p className="form-field__error">{errors.customerName}</p>}
                         </div>
                         <div className="login-form__field" style={{ marginBottom: 0 }}>
                           <label className="login-form__label" htmlFor="order-customer-phone">شمارهٔ موبایل مشتری</label>
@@ -244,11 +248,10 @@ export function OrderCreatePage() {
                             onChange={(e) => setCustomerPhone(e.target.value)}
                             placeholder="09121234567"
                             data-testid="order-customer-phone"
-                            aria-describedby={errors.customerPhone ? 'order-customer-phone-error' : undefined}
                           />
-                          {errors.customerPhone && <p className="form-field__error" id="order-customer-phone-error">{errors.customerPhone}</p>}
+                          {errors.customerPhone && <p className="form-field__error">{errors.customerPhone}</p>}
                           <p className="form-field__hint">
-                            <Phone size={10} style={{ verticalAlign: 'middle' }} /> این شماره مبنای تطبیق مشتری در ربات است.
+                            <Phone size={10} style={{ verticalAlign: 'middle' }} /> مبنای تطبیق مشتری در ربات.
                           </p>
                         </div>
                       </div>
@@ -266,14 +269,13 @@ export function OrderCreatePage() {
                           placeholder="مثلاً تأمین جنس ویترین — فروش پیش از عید"
                           data-testid="order-store-purpose"
                         />
-                        {errors.purpose && <p className="form-field__error" id="order-store-purpose-error">{errors.purpose}</p>}
+                        {errors.purpose && <p className="form-field__error">{errors.purpose}</p>}
                       </div>
                     </>
                   )}
 
-                  <div className="detail-section-title"><Gem size={14} /> عنوان و توضیحات سفارش</div>
+                  <div className="detail-section-title"><Gem size={14} /> عنوان سفارش</div>
                   <div className="login-form__field">
-                    <label className="login-form__label" htmlFor="order-title">عنوان</label>
                     <input
                       id="order-title"
                       className={`form-field__control ${errors.title ? 'form-field__control--error' : ''}`}
@@ -284,47 +286,36 @@ export function OrderCreatePage() {
                     />
                     {errors.title && <p className="form-field__error">{errors.title}</p>}
                   </div>
-                  <div className="login-form__field">
-                    <label className="login-form__label" htmlFor="order-description">توضیحات (اختیاری)</label>
-                    <textarea
-                      id="order-description"
-                      className="form-field__control"
-                      rows={3}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="انتظار مشتری، سبک نقش، رنگ مینه و…"
-                      data-testid="order-description"
-                    />
-                  </div>
 
                   <div className="detail-section-title"><Gem size={14} /> مشخصات محصول</div>
-                  <div className="login-form__field">
-                    <label className="login-form__label" htmlFor="order-product-type">نوع محصول</label>
-                    <select
-                      id="order-product-type"
-                      className="form-field__control"
-                      value={productType}
-                      onChange={(e) => setProductType(e.target.value)}
-                      data-testid="order-product-type"
-                    >
-                      {PRODUCT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                    </select>
-                    <p className="form-field__hint">هر محصول طلای میناکاری — انگشتر، گردن‌آویز، ساعت و هر سفارش دیگری که شعبه لازم دارد.</p>
+                  <div className="form-row" style={{ marginBottom: 14 }}>
+                    <div className="login-form__field" style={{ marginBottom: 0 }}>
+                      <label className="login-form__label" htmlFor="order-product-type">نوع محصول</label>
+                      <select
+                        id="order-product-type"
+                        className="form-field__control"
+                        value={productType}
+                        onChange={(e) => setProductType(e.target.value)}
+                        data-testid="order-product-type"
+                      >
+                        {PRODUCT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                    </div>
+                    <div className="login-form__field" style={{ marginBottom: 0 }}>
+                      <label className="login-form__label" htmlFor="order-product-description">نام محصول</label>
+                      <input
+                        id="order-product-description"
+                        className={`form-field__control ${errors.productTitle ? 'form-field__control--error' : ''}`}
+                        value={productTitle}
+                        onChange={(e) => setProductTitle(e.target.value)}
+                        placeholder={`مثلاً ${productType} میناکاری با نقش گل و بوته`}
+                        data-testid="order-product-description"
+                      />
+                      {errors.productTitle && <p className="form-field__error">{errors.productTitle}</p>}
+                    </div>
                   </div>
-                  <div className="login-form__field">
-                    <label className="login-form__label" htmlFor="order-product-description">نام محصول</label>
-                    <input
-                      id="order-product-description"
-                      className={`form-field__control ${errors.productTitle ? 'form-field__control--error' : ''}`}
-                      value={productTitle}
-                      onChange={(e) => setProductTitle(e.target.value)}
-                      placeholder={`مثلاً ${productType} میناکاری با نقش گل و بوته`}
-                      data-testid="order-product-description"
-                    />
-                    {errors.productTitle && <p className="form-field__error">{errors.productTitle}</p>}
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                    <div className="login-form__field">
+                  <div className="form-row form-row--3">
+                    <div className="login-form__field" style={{ marginBottom: 0 }}>
                       <label className="login-form__label" htmlFor="order-karat">عیار</label>
                       <select id="order-karat" className="form-field__control" value={karat} onChange={(e) => setKarat(e.target.value)}>
                         <option value="۱۸">۱۸ عیار</option>
@@ -333,34 +324,113 @@ export function OrderCreatePage() {
                         <option value="پوشش طلا روی مفرغ">پوشش طلا روی مفرغ</option>
                       </select>
                     </div>
-                    <div className="login-form__field">
+                    <div className="login-form__field" style={{ marginBottom: 0 }}>
                       <label className="login-form__label" htmlFor="order-size">اندازه (اختیاری)</label>
                       <input id="order-size" className="form-field__control" value={sizeNote} onChange={(e) => setSizeNote(e.target.value)} placeholder="مثلاً اندازهٔ ۵۴" />
                     </div>
-                  </div>
-                  <div className="login-form__field">
-                    <label className="login-form__label" htmlFor="order-initial-weight">وزن اولیه برآوردی (گرم)</label>
-                    <input
-                      id="order-initial-weight"
-                      className="form-field__control"
-                      type="number"
-                      dir="ltr"
-                      min="0"
-                      step="0.1"
-                      value={initialWeight}
-                      onChange={(e) => setInitialWeight(e.target.value)}
-                      placeholder="مثلاً 11.5"
-                      data-testid="order-initial-weight"
-                    />
-                    <p className="form-field__hint">وزن نهایی پس از تولید جداگانه ثبت می‌شود و اختلاف نمایش داده خواهد شد.</p>
+                    <div className="login-form__field" style={{ marginBottom: 0 }}>
+                      <label className="login-form__label" htmlFor="order-initial-weight">وزن اولیه (سوت)</label>
+                      <input
+                        id="order-initial-weight"
+                        className="form-field__control"
+                        type="number"
+                        dir="ltr"
+                        min="0"
+                        step="1"
+                        value={initialWeightSoot}
+                        onChange={(e) => setInitialWeightSoot(e.target.value)}
+                        placeholder="مثلاً 250"
+                        data-testid="order-initial-weight"
+                      />
+                      <p className="form-field__hint" data-testid="order-weight-hint">
+                        {initialWeightSoot && Number(initialWeightSoot) > 0
+                          ? `≈ ${faNum(sootToGram(Number(initialWeightSoot)), 2)} گرم`
+                          : '۱ سوت ≈ ۰٫۰۴۶ گرم'}
+                      </p>
+                    </div>
                   </div>
 
-                  <div style={{ marginTop: 26, display: 'flex', gap: 10 }}>
+                  <div style={{ marginTop: 24, display: 'flex', gap: 10 }}>
                     <button className="btn btn--ghost" onClick={() => setStep(0)}>
                       <ArrowRight size={15} />
                       مرحلهٔ قبل
                     </button>
                     <button className="btn btn--primary" onClick={() => { if (validateStep1()) setStep(2); }}>
+                      مرحلهٔ بعد
+                      <ArrowLeft size={15} />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* گام ۳: توضیحات دقیق + عکس طرح پیشنهادی + ویس توضیحات */}
+              {step === 2 && (
+                <motion.div key="s2" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
+                  <div className="detail-section-title"><Gem size={14} /> توضیحات دقیق سفارش</div>
+                  <div className="login-form__field">
+                    <textarea
+                      id="order-description"
+                      className="form-field__control"
+                      rows={4}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="انتظار مشتری، سبک نقش، رنگ مینه، جزئیات ساخت و هر نکته‌ای که کارگاه باید بداند…"
+                      data-testid="order-description"
+                    />
+                  </div>
+
+                  <div className="detail-section-title"><ImagePlus size={14} /> عکس طرح پیشنهادی (اختیاری)</div>
+                  <div className="proposal-upload">
+                    {proposedImage ? (
+                      <div className="proposal-upload__preview">
+                        <img src={proposedImage} alt="طرح پیشنهادی" onClick={() => window.open(proposedImage, '_blank')} />
+                        <button
+                          type="button"
+                          className="btn btn--danger btn--sm"
+                          onClick={() => setProposedImage(undefined)}
+                          data-testid="order-proposal-image-remove"
+                        >
+                          <Trash2 size={13} />
+                          حذف تصویر
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="proposal-upload__drop" htmlFor="order-proposal-image" data-testid="order-proposal-image">
+                        <ImagePlus size={20} />
+                        <span>بارگذاری عکس طرح یا نمونهٔ مشابه</span>
+                        <span className="proposal-upload__hint">JPG یا PNG — طرح دستی، رفرنس یا عکس ویترین</span>
+                      </label>
+                    )}
+                    <input
+                      type="file"
+                      id="order-proposal-image"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => setProposedImage(String(reader.result));
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </div>
+
+                  <div className="detail-section-title" style={{ marginTop: 20 }}><Mic size={14} /> ویس توضیحات (اختیاری)</div>
+                  <VoiceRecorder
+                    audioUrl={voiceUrl}
+                    seconds={voiceSeconds}
+                    onDone={(url, s) => { setVoiceUrl(url); setVoiceSeconds(s); }}
+                    onRemove={() => { setVoiceUrl(undefined); setVoiceSeconds(0); }}
+                  />
+
+                  <div style={{ marginTop: 24, display: 'flex', gap: 10 }}>
+                    <button className="btn btn--ghost" onClick={() => setStep(1)}>
+                      <ArrowRight size={15} />
+                      مرحلهٔ قبل
+                    </button>
+                    <button className="btn btn--primary" onClick={() => setStep(3)}>
                       بازبینی نهایی
                       <ArrowLeft size={15} />
                     </button>
@@ -368,10 +438,10 @@ export function OrderCreatePage() {
                 </motion.div>
               )}
 
-              {/* گام ۳: بازبینی */}
-              {step === 2 && (
-                <motion.div key="s2" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              {/* گام ۴: بازبینی */}
+              {step === 3 && (
+                <motion.div key="s3" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.22 }}>
+                  <div className="form-row form-row--3" style={{ alignItems: 'stretch' }}>
                     <div className="measurement-card">
                       <div className="measurement-card__label">نوع سفارش</div>
                       <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>
@@ -402,7 +472,17 @@ export function OrderCreatePage() {
                     <div className="measurement-card">
                       <div className="measurement-card__label">محصول</div>
                       <div style={{ fontWeight: 800, marginTop: 6, fontSize: 15 }}>{productTitle || title}</div>
-                      <div className="measurement-card__by">{productType} · عیار {karat}{sizeNote ? ` · ${sizeNote}` : ''}{initialWeight ? ` · وزن اولیه ${faWeight(Number(initialWeight))}` : ''}</div>
+                      <div className="measurement-card__by">
+                        {productType} · عیار {karat}{sizeNote ? ` · ${sizeNote}` : ''}
+                        {initialWeightSoot ? ` · وزن اولیه ${faNum(Number(initialWeightSoot))} سوت` : ''}
+                      </div>
+                    </div>
+                    <div className="measurement-card">
+                      <div className="measurement-card__label">پیوست‌ها</div>
+                      <div style={{ fontWeight: 800, marginTop: 6, fontSize: 13.5, lineHeight: 2 }}>
+                        {proposedImage ? 'عکس طرح پیشنهادی ✓' : 'بدون عکس طرح'}
+                        {voiceUrl ? ` · ویس توضیحات (${faDigits(String(Math.floor(voiceSeconds / 60)))}:${faDigits(String(voiceSeconds % 60).padStart(2, '0'))})` : ''}
+                      </div>
                     </div>
                     <div className="measurement-card">
                       <div className="measurement-card__label">تحویل به</div>
@@ -410,9 +490,14 @@ export function OrderCreatePage() {
                       <div className="measurement-card__by">سفارش به شعبهٔ ثبت‌کننده تحویل می‌شود</div>
                     </div>
                   </div>
+                  {description.trim() && (
+                    <div style={{ marginTop: 14, padding: '12px 16px', borderRadius: 14, background: 'var(--surface-deep)', border: '1px solid var(--line)', fontSize: 12.5, lineHeight: 2, color: 'var(--ink-2)' }}>
+                      <strong style={{ fontSize: 12 }}>توضیحات دقیق:</strong> {description}
+                    </div>
+                  )}
 
-                  <div style={{ marginTop: 26, display: 'flex', gap: 10 }}>
-                    <button className="btn btn--ghost" onClick={() => setStep(1)}>
+                  <div style={{ marginTop: 24, display: 'flex', gap: 10 }}>
+                    <button className="btn btn--ghost" onClick={() => setStep(2)}>
                       <ArrowRight size={15} />
                       ویرایش
                     </button>
@@ -432,6 +517,95 @@ export function OrderCreatePage() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// =====================================================================
+// ضبط ویس توضیحات — MediaRecorder؛ خروجی به‌صورت زنده پخش می‌شود
+// =====================================================================
+function VoiceRecorder({
+  audioUrl,
+  seconds,
+  onDone,
+  onRemove,
+}: {
+  audioUrl?: string;
+  seconds: number;
+  onDone: (url: string, seconds: number) => void;
+  onRemove: () => void;
+}) {
+  const [recording, setRecording] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const elapsedRef = useRef(0);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => () => { if (timerRef.current) window.clearInterval(timerRef.current); }, []);
+
+  const start = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+        onDone(URL.createObjectURL(blob), Math.max(1, elapsedRef.current));
+        stream.getTracks().forEach((t) => t.stop());
+      };
+      recorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+      setElapsed(0);
+      elapsedRef.current = 0;
+      timerRef.current = window.setInterval(() => {
+        elapsedRef.current += 1;
+        setElapsed(elapsedRef.current);
+      }, 1000);
+    } catch {
+      toast('دسترسی به میکروفون ممکن نشد؛ می‌توانید ویس را بعداً در گفت‌وگو ضبط کنید', 'error');
+    }
+  };
+
+  const stop = () => {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    recorderRef.current?.stop();
+    setRecording(false);
+  };
+
+  const fmt = (s: number) => `${faDigits(String(Math.floor(s / 60)))}:${faDigits(String(s % 60).padStart(2, '0'))}`;
+
+  return (
+    <div className="voice-rec" data-testid="order-voice-recorder">
+      {audioUrl ? (
+        <div className="voice-rec__row">
+          <VoicePlayer audioUrl={audioUrl} durationSeconds={seconds} />
+          <button type="button" className="btn btn--danger btn--sm" onClick={onRemove} data-testid="order-voice-remove">
+            <Trash2 size={13} />
+            حذف ویس
+          </button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => { onRemove(); void start(); }}>
+            <Mic size={13} />
+            ضبط دوباره
+          </button>
+        </div>
+      ) : recording ? (
+        <div className="voice-rec__row">
+          <button type="button" className="composer-row__tool composer-row__tool--active" onClick={stop} aria-label="پایان ضبط" data-testid="order-voice-stop">
+            <Square size={15} />
+          </button>
+          <span className="voice-rec__timer">در حال ضبط… {fmt(elapsed)}</span>
+        </div>
+      ) : (
+        <div className="voice-rec__row">
+          <button type="button" className="composer-row__tool" onClick={() => void start()} aria-label="شروع ضبط ویس" data-testid="order-voice-record">
+            <Mic size={16} />
+          </button>
+          <span className="voice-rec__hint">ضبط توضیحات صوتی برای کارگاه — توضیح شفاهی سریع‌تر از تایپ است.</span>
+        </div>
+      )}
     </div>
   );
 }
