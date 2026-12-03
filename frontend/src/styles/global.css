@@ -1485,8 +1485,8 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 /* نوار ناوبری مینیمال موبایل */
 .bottom-nav {
   position: fixed;
-  inset-inline: 14px;
-  bottom: 12px;
+  left: 12px;
+  right: 12px;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 44;
   display: none;
@@ -1495,6 +1495,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 /* پیل شیشه‌ای روشن به سبک رفرنس ناوبری مینیمال */
 .bottom-nav__inner {
   pointer-events: auto;
+  direction: rtl;
   display: flex; align-items: center;
   gap: 2px;
   background: rgb(255 255 255 / 0.72);
@@ -1533,17 +1534,18 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
   width: 58px;
   font-size: 0;
 }
-.bottom-nav__item--fab svg {
+/* دایرهٔ FAB به‌صورت span واقعی — بدون ترفند padding روی svg (ناسازگار با سافاری) */
+.bottom-nav__fab {
   width: 54px; height: 54px;
-  padding: 15px;
-  box-sizing: border-box;
+  display: grid; place-items: center;
   border-radius: 50%;
   background: linear-gradient(140deg, #2dd4de 0%, var(--brand) 52%, #0e7490 100%);
   color: #fff;
   box-shadow: 0 12px 26px rgb(8 145 178 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4);
-  transform: translateY(-5px);
+  transform: translateY(-6px);
 }
-.bottom-nav__item--fab:active svg { transform: translateY(-5px) scale(0.94); }
+.bottom-nav__fab svg { width: 24px; height: 24px; }
+.bottom-nav__item--fab:active .bottom-nav__fab { transform: translateY(-6px) scale(0.94); }
 .bottom-nav__badge {
   position: absolute; top: 0;
   inset-inline-start: calc(50% + 5px);
@@ -2064,6 +2066,16 @@ html, body { overflow-x: clip; }
 img { max-width: 100%; }
 
 @media (max-width: 860px) {
+  /* نشان مرحله: داخل کارت به‌جای شناورشدن از لبهٔ بالا */
+  .action-widget__tab {
+    position: static;
+    height: auto;
+    padding: 4px 12px;
+    border: 1px solid #3b4d6a;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
   /* جدول سفارش‌ها: ۳ ستون (شماره، سفارش، وضعیت) + شکستن متن عنوان */
   .orders-table__head th:nth-child(n+4), .orders-table__row td:nth-child(n+4) { display: none; }
   .orders-table__head th { padding: 10px 10px; font-size: 10.5px; }

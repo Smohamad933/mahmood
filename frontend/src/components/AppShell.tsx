@@ -333,7 +333,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {actionCount > 0 && <span className="bottom-nav__badge">{faNum(actionCount)}</span>}
           </Link>
           <Link className="bottom-nav__item bottom-nav__item--fab" to="/orders/new" onClick={() => setSidebarOpen(false)} aria-label="ثبت سفارش جدید">
-            <Plus size={24} strokeWidth={2.4} />
+            <span className="bottom-nav__fab">
+              <Plus size={24} strokeWidth={2.4} />
+            </span>
           </Link>
           <button
             className="bottom-nav__item"
