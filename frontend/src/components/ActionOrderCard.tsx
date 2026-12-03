@@ -19,18 +19,18 @@ import { fmtTime, fmtJalaliShort } from '../lib/jalali';
 type WidgetAccent = string;
 
 const STATUS_WIDGET: Record<OrderStatus, { accent: WidgetAccent; Icon: React.ComponentType<{ size?: number | string }> }> = {
-  AWAITING_WORKSHOP_REVIEW: { accent: '#6c9bf0', Icon: Search },
+  AWAITING_WORKSHOP_REVIEW: { accent: '#7da7f5', Icon: Search },
   WAITING_FOR_STORE_INFO: { accent: '#e9b45c', Icon: Clock3 },
-  DESIGN_IN_PROGRESS: { accent: '#45c4d8', Icon: PenTool },
-  AWAITING_STORE_DESIGN_APPROVAL: { accent: '#9d8df1', Icon: Stamp },
-  DESIGN_REVISION_REQUESTED: { accent: '#e8796e', Icon: Undo2 },
-  IN_PRODUCTION: { accent: '#e07a9a', Icon: Hammer },
-  READY_TO_SHIP: { accent: '#3ecf8e', Icon: PackageCheck },
-  SHIPPED: { accent: '#4aa3f0', Icon: Truck },
-  RECEIVED: { accent: '#34d399', Icon: PackageOpen },
+  DESIGN_IN_PROGRESS: { accent: '#4fd1e0', Icon: PenTool },
+  AWAITING_STORE_DESIGN_APPROVAL: { accent: '#a99bf5', Icon: Stamp },
+  DESIGN_REVISION_REQUESTED: { accent: '#ef8a80', Icon: Undo2 },
+  IN_PRODUCTION: { accent: '#ee86a6', Icon: Hammer },
+  READY_TO_SHIP: { accent: '#43d699', Icon: PackageCheck },
+  SHIPPED: { accent: '#58aef5', Icon: Truck },
+  RECEIVED: { accent: '#3ddba0', Icon: PackageOpen },
   COMPLETED: { accent: '#94a3b8', Icon: Archive },
-  REJECTED: { accent: '#e0574c', Icon: XCircle },
-  CANCELLED: { accent: '#8b96a9', Icon: Ban },
+  REJECTED: { accent: '#ef6a5e', Icon: XCircle },
+  CANCELLED: { accent: '#94a0b3', Icon: Ban },
 };
 
 const H24 = 24 * 3600_000;

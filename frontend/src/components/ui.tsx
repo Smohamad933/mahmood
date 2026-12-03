@@ -26,10 +26,10 @@ export function StatusBadge({ status, size }: { status: OrderStatus; size?: 'sm'
   return (
     <span
       className={`status-badge ${size === 'sm' ? 'status-badge--sm' : ''}`}
-      style={{ background: meta.solidBg }}
+      style={{ background: meta.bg, color: meta.fg, borderColor: meta.line }}
       data-testid={`status-badge-${status}`}
     >
-      <span className="status-badge__icon">
+      <span className="status-badge__icon" style={{ background: meta.fg }}>
         <Icon size={size === 'sm' ? 10 : 11} />
       </span>
       {meta.label}

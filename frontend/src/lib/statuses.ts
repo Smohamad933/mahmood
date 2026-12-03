@@ -19,18 +19,18 @@ export interface StatusMeta {
 }
 
 export const STATUS_META: Record<OrderStatus, StatusMeta> = {
-  AWAITING_WORKSHOP_REVIEW: { label: 'منتظر بررسی کارگاه', solidBg: '#6c9bf0', fg: '#0f172a', bg: '#6c9bf0', line: '#6c9bf0', icon: 'Search' },
-  WAITING_FOR_STORE_INFO: { label: 'منتظر اطلاعات تکمیلی مغازه', solidBg: '#e9b45c', fg: '#0f172a', bg: '#e9b45c', line: '#e9b45c', icon: 'MessageCircleQuestion' },
-  DESIGN_IN_PROGRESS: { label: 'در حال طراحی', solidBg: '#45c4d8', fg: '#0f172a', bg: '#45c4d8', line: '#45c4d8', icon: 'PenTool' },
-  AWAITING_STORE_DESIGN_APPROVAL: { label: 'منتظر تأیید طرح شعبه', solidBg: '#9d8df1', fg: '#0f172a', bg: '#9d8df1', line: '#9d8df1', icon: 'Stamp' },
-  DESIGN_REVISION_REQUESTED: { label: 'طرح برای اصلاح برگشته', solidBg: '#e8796e', fg: '#0f172a', bg: '#e8796e', line: '#e8796e', icon: 'Undo2' },
-  IN_PRODUCTION: { label: 'در حال ساخت', solidBg: '#e07a9a', fg: '#0f172a', bg: '#e07a9a', line: '#e07a9a', icon: 'Hammer' },
-  READY_TO_SHIP: { label: 'آمادهٔ ارسال', solidBg: '#3ecf8e', fg: '#0f172a', bg: '#3ecf8e', line: '#3ecf8e', icon: 'PackageCheck' },
-  SHIPPED: { label: 'ارسال‌شده', solidBg: '#4aa3f0', fg: '#0f172a', bg: '#4aa3f0', line: '#4aa3f0', icon: 'Truck' },
-  RECEIVED: { label: 'دریافت‌شده توسط شعبه', solidBg: '#34d399', fg: '#0f172a', bg: '#34d399', line: '#34d399', icon: 'PackageOpen' },
-  COMPLETED: { label: 'تکمیل و آرشیو', solidBg: '#94a3b8', fg: '#0f172a', bg: '#94a3b8', line: '#94a3b8', icon: 'Archive' },
-  REJECTED: { label: 'ردشده', solidBg: '#e0574c', fg: '#0f172a', bg: '#e0574c', line: '#e0574c', icon: 'XCircle' },
-  CANCELLED: { label: 'لغوشده', solidBg: '#8b96a9', fg: '#0f172a', bg: '#8b96a9', line: '#8b96a9', icon: 'Ban' },
+  AWAITING_WORKSHOP_REVIEW: { label: 'منتظر بررسی کارگاه', solidBg: '#3b6bc4', fg: '#3b6bc4', bg: '#e8eef9', line: '#c6d7f0', icon: 'Search' },
+  WAITING_FOR_STORE_INFO: { label: 'منتظر اطلاعات تکمیلی مغازه', solidBg: '#a16207', fg: '#a16207', bg: '#fdf3d9', line: '#ecd6a7', icon: 'MessageCircleQuestion' },
+  DESIGN_IN_PROGRESS: { label: 'در حال طراحی', solidBg: '#0e7490', fg: '#0e7490', bg: '#e0f2f7', line: '#bfe3ec', icon: 'PenTool' },
+  AWAITING_STORE_DESIGN_APPROVAL: { label: 'منتظر تأیید طرح شعبه', solidBg: '#6d5bd0', fg: '#6d5bd0', bg: '#ecebf9', line: '#d4d0f0', icon: 'Stamp' },
+  DESIGN_REVISION_REQUESTED: { label: 'طرح برای اصلاح برگشته', solidBg: '#c2410c', fg: '#c2410c', bg: '#fdeee0', line: '#f1cfaf', icon: 'Undo2' },
+  IN_PRODUCTION: { label: 'در حال ساخت', solidBg: '#be4a72', fg: '#be4a72', bg: '#f9e7ee', line: '#f0c9d9', icon: 'Hammer' },
+  READY_TO_SHIP: { label: 'آمادهٔ ارسال', solidBg: '#157a53', fg: '#157a53', bg: '#e2f4eb', line: '#bce4d2', icon: 'PackageCheck' },
+  SHIPPED: { label: 'ارسال‌شده', solidBg: '#2f6fc0', fg: '#2f6fc0', bg: '#e7eff9', line: '#c5d8ef', icon: 'Truck' },
+  RECEIVED: { label: 'دریافت‌شده توسط شعبه', solidBg: '#15803d', fg: '#15803d', bg: '#e4f2e7', line: '#b9dcc1', icon: 'PackageOpen' },
+  COMPLETED: { label: 'تکمیل و آرشیو', solidBg: '#475569', fg: '#475569', bg: '#eef1f5', line: '#d3dae2', icon: 'Archive' },
+  REJECTED: { label: 'ردشده', solidBg: '#c0392f', fg: '#c0392f', bg: '#fdeae8', line: '#f2c5c0', icon: 'XCircle' },
+  CANCELLED: { label: 'لغوشده', solidBg: '#64748b', fg: '#64748b', bg: '#eef1f4', line: '#d5dae1', icon: 'Ban' },
 };
 
 /** مراحل گردش کار برای نمایش گام‌به‌گام (بخش ۶ سند) */
