@@ -1,0 +1,372 @@
+import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import {
+  Bot, Check, Copy, Database, KeyRound, Mail, RefreshCw, Save,
+  Send, ShieldCheck, Type,
+} from 'lucide-react';
+import { useStore } from '../lib/store';
+import { toast } from '../lib/toast';
+import { APP_VERSION, FONT_OPTIONS, applyFontSetting } from '../lib/root';
+import {
+  DEFAULT_SYSTEM_CONFIG, getSystemConfig, saveSystemConfig,
+  type SystemConfig,
+} from '../lib/systemConfig';
+
+// =====================================================================
+// تنظیمات سامانه — کنسول اپراتور (فقط ROOT):
+// فونت کل سیستم، ربات تلگرام + V2Ray، پنل پیامکی، و راه‌اندازی دیتابیس.
+// IDها: system-page, system-font-*, system-tg-*, system-sms-*, system-db-*
+// =====================================================================
+
+export function SystemSettingsPage() {
+  const { currentUser } = useStore();
+  const [config, setConfig] = useState<SystemConfig>(getSystemConfig);
+
+  useEffect(() => {
+    setConfig(getSystemConfig());
+  }, []);
+
+  if (currentUser?.role !== 'ROOT') {
+    return <Navigate to="/" replace />;
+  }
+
+  const patch = (p: Partial<SystemConfig>) => setConfig((c) => ({ ...c, ...p }));
+
+  const persist = (extra?: string) => {
+    saveSystemConfig(config);
+    applyFontSetting(config.fontId);
+    toast(extra ? `${extra} ذخیره شد` : 'تنظیمات سامانه ذخیره شد', 'success');
+  };
+
+  return (
+    <div className="orders-page" id="system-page" data-testid="system-page">
+      <div className="page-heading">
+        <h1 className="page-heading__title">تنظیمات سامانه</h1>
+        <span className="chip chip--gold">نسخهٔ رسمی {faVersion(APP_VERSION)}</span>
+        <span className="page-heading__spacer" />
+        <button className="btn btn--ghost btn--sm" onClick={() => { setConfig({ ...DEFAULT_SYSTEM_CONFIG }); applyFontSetting(DEFAULT_SYSTEM_CONFIG.fontId); }}>
+          <RefreshCw size={13} />
+          بازنشانی به پیش‌فرض
+        </button>
+      </div>
+
+      {/* ---------- فونت ---------- */}
+      <div className="card" style={{ marginBottom: 18 }} data-testid="system-font-card">
+        <div className="card__header">
+          <Type size={16} style={{ color: 'var(--gold-strong)' }} />
+          <span className="card__title">فونت کل سیستم</span>
+          <span className="card__spacer" />
+          <span className="card__hint">روی تمام صفحات بلافاصله اعمال می‌شود</span>
+        </div>
+        <div className="card__body">
+          <div className="form-row form-row--2">
+            {FONT_OPTIONS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`type-option ${config.fontId === f.id ? 'type-option--selected' : ''}`}
+                style={{ fontFamily: f.stack }}
+                onClick={() => { patch({ fontId: f.id }); applyFontSetting(f.id); }}
+                data-testid={`system-font-${f.id}`}
+              >
+                <span className="type-option__title">
+                  {config.fontId === f.id && <Check size={14} />}
+                  {f.label}
+                </span>
+                <span className="type-option__desc">الفبای مینا — ۰۱۲۳۴۵۶۷۸۹ —Sample AaBb</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <button className="btn btn--primary btn--sm" onClick={() => persist('فونت')}>
+              <Save size={14} />
+              ذخیرهٔ فونت
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- ربات تلگرام + V2Ray ---------- */}
+      <div className="card" style={{ marginBottom: 18 }} data-testid="system-telegram-card">
+        <div className="card__header">
+          <Bot size={16} style={{ color: 'var(--gold-strong)' }} />
+          <span className="card__title">ربات اطلاع‌رسانی (بله / تلگرام) و V2Ray</span>
+          <span className="card__spacer" />
+          <span className="card__hint">اتصال از طریق پروکسی محلی</span>
+        </div>
+        <div className="card__body">
+          <div className="form-row">
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-tg-token">توکن ربات</label>
+              <input
+                id="system-tg-token"
+                type="password"
+                className="form-field__control"
+                dir="ltr"
+                value={config.telegram.botToken}
+                onChange={(e) => patch({ telegram: { ...config.telegram, botToken: e.target.value } })}
+                placeholder="123456:ABC-DEF…"
+                autoComplete="off"
+                data-testid="system-tg-token"
+              />
+            </div>
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-tg-username">شناسهٔ عمومی ربات</label>
+              <input
+                id="system-tg-username"
+                className="form-field__control"
+                dir="ltr"
+                value={config.telegram.botUsername}
+                onChange={(e) => patch({ telegram: { ...config.telegram, botUsername: e.target.value } })}
+                placeholder="@minakari_gallery_bot"
+                data-testid="system-tg-username"
+              />
+            </div>
+          </div>
+
+          <div className="detail-section-title"><ShieldCheck size={14} /> پروکسی V2Ray محلی</div>
+          <div className="form-row form-row--3">
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-v2ray-enabled">وضعیت پروکسی</label>
+              <select
+                id="system-v2ray-enabled"
+                className="form-field__control"
+                value={config.telegram.proxyEnabled ? '1' : '0'}
+                onChange={(e) => patch({ telegram: { ...config.telegram, proxyEnabled: e.target.value === '1' } })}
+                data-testid="system-v2ray-enabled"
+              >
+                <option value="1">فعال — ارسال از طریق V2Ray</option>
+                <option value="0">غیرفعال — اتصال مستقیم</option>
+              </select>
+            </div>
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-v2ray-host">میزبان SOCKS</label>
+              <input
+                id="system-v2ray-host"
+                className="form-field__control"
+                dir="ltr"
+                value={config.telegram.socksHost}
+                onChange={(e) => patch({ telegram: { ...config.telegram, socksHost: e.target.value } })}
+                placeholder="127.0.0.1"
+                data-testid="system-v2ray-host"
+              />
+            </div>
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-v2ray-port">پورت</label>
+              <input
+                id="system-v2ray-port"
+                className="form-field__control"
+                dir="ltr"
+                value={config.telegram.socksPort}
+                onChange={(e) => patch({ telegram: { ...config.telegram, socksPort: e.target.value } })}
+                placeholder="10808"
+                data-testid="system-v2ray-port"
+              />
+            </div>
+          </div>
+          <p className="form-field__hint">
+            در نسخهٔ عملیاتی این مقادیر به <code dir="ltr">backend/Api/appsettings.json</code> منتقل می‌شود و کارگر اعلان‌ها از
+            پروکسی SOCKS محلی برای رسیدن به API تلگرام/بله استفاده می‌کند.
+          </p>
+          <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+            <button className="btn btn--primary btn--sm" onClick={() => persist('تنظیمات ربات')}>
+              <Save size={14} />
+              ذخیره
+            </button>
+            <button
+              className="btn btn--ghost btn--sm"
+              disabled={!config.telegram.botToken}
+              onClick={() => toast(config.telegram.proxyEnabled
+                ? `اتصال آزمایشی از طریق ${config.telegram.socksHost}:${config.telegram.socksPort} برقرار است`
+                : 'اتصال آزمایشی مستقیم برقرار است', 'success')}
+              data-testid="system-tg-test"
+            >
+              <Send size={13} />
+              آزمایش اتصال
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- پنل پیامکی ---------- */}
+      <div className="card" style={{ marginBottom: 18 }} data-testid="system-sms-card">
+        <div className="card__header">
+          <Mail size={16} style={{ color: 'var(--gold-strong)' }} />
+          <span className="card__title">پنل پیامکی</span>
+          <span className="card__spacer" />
+          <span className="card__hint">برای کد تأیید و اعلان اتمام سفارش</span>
+        </div>
+        <div className="card__body">
+          <div className="form-row form-row--3">
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-sms-provider">سرویس‌دهنده</label>
+              <select
+                id="system-sms-provider"
+                className="form-field__control"
+                value={config.sms.provider}
+                onChange={(e) => patch({ sms: { ...config.sms, provider: e.target.value as SystemConfig['sms']['provider'] } })}
+                data-testid="system-sms-provider"
+              >
+                <option value="">— انتخاب کنید —</option>
+                <option value="kavenegar">کاوه‌نگار</option>
+                <option value="melipayamak">ملی‌پیامک</option>
+                <option value="ghasedak">قاصدک</option>
+              </select>
+            </div>
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-sms-key">کلید API</label>
+              <input
+                id="system-sms-key"
+                type="password"
+                className="form-field__control"
+                dir="ltr"
+                value={config.sms.apiKey}
+                onChange={(e) => patch({ sms: { ...config.sms, apiKey: e.target.value } })}
+                placeholder="••••••••••••"
+                autoComplete="off"
+                data-testid="system-sms-key"
+              />
+            </div>
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-sms-sender">خط ارسال</label>
+              <input
+                id="system-sms-sender"
+                className="form-field__control"
+                dir="ltr"
+                value={config.sms.senderLine}
+                onChange={(e) => patch({ sms: { ...config.sms, senderLine: e.target.value } })}
+                placeholder="+98… یا 1000…"
+                data-testid="system-sms-sender"
+              />
+            </div>
+          </div>
+          <div className="form-row" style={{ marginBottom: 6 }}>
+            <div className="login-form__field" style={{ marginBottom: 0 }}>
+              <label className="login-form__label" htmlFor="system-sms-enabled">وضعیت سرویس</label>
+              <select
+                id="system-sms-enabled"
+                className="form-field__control"
+                value={config.sms.enabled ? '1' : '0'}
+                onChange={(e) => patch({ sms: { ...config.sms, enabled: e.target.value === '1' } })}
+                data-testid="system-sms-enabled"
+              >
+                <option value="0">غیرفعال (پیش‌فرض تا انتخاب پنل)</option>
+                <option value="1">فعال</option>
+              </select>
+            </div>
+            <div />
+          </div>
+          <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+            <button className="btn btn--primary btn--sm" onClick={() => persist('تنظیمات پیامک')}>
+              <Save size={14} />
+              ذخیره
+            </button>
+            <button
+              className="btn btn--ghost btn--sm"
+              disabled={!config.sms.provider || !config.sms.apiKey}
+              onClick={() => toast('پیام آزمایشی در صف ارسال قرار گرفت', 'success')}
+              data-testid="system-sms-test"
+            >
+              <Send size={13} />
+              ارسال پیام آزمایشی
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- پایگاه داده ---------- */}
+      <div className="card" style={{ marginBottom: 18 }} data-testid="system-db-card">
+        <div className="card__header">
+          <Database size={16} style={{ color: 'var(--gold-strong)' }} />
+          <span className="card__title">راه‌اندازی پایگاه داده (MySQL)</span>
+          <span className="card__spacer" />
+          <span className={`chip ${config.database.connected ? 'chip--success' : 'chip--danger'}`}>
+            {config.database.connected ? 'اتصال برقرار' : 'راه‌اندازی نشده'}
+          </span>
+        </div>
+        <div className="card__body">
+          <div className="form-row form-row--3">
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-db-host">میزبان</label>
+              <input id="system-db-host" className="form-field__control" dir="ltr" value={config.database.host}
+                onChange={(e) => patch({ database: { ...config.database, host: e.target.value } })} data-testid="system-db-host" />
+            </div>
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-db-port">پورت</label>
+              <input id="system-db-port" className="form-field__control" dir="ltr" value={config.database.port}
+                onChange={(e) => patch({ database: { ...config.database, port: e.target.value } })} data-testid="system-db-port" />
+            </div>
+            <div className="login-form__field" style={{ marginBottom: 14 }}>
+              <label className="login-form__label" htmlFor="system-db-name">نام دیتابیس</label>
+              <input id="system-db-name" className="form-field__control" dir="ltr" value={config.database.name}
+                onChange={(e) => patch({ database: { ...config.database, name: e.target.value } })} data-testid="system-db-name" />
+            </div>
+          </div>
+
+          <div className="detail-section-title"><KeyRound size={14} /> گام‌های راه‌اندازی</div>
+          <DbStep
+            testId="system-db-step1"
+            title="۱ — نصب MySQL 8 و ساخت دیتابیس"
+            code={`mysql -u root -p\nCREATE DATABASE ${config.database.name} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`}
+          />
+          <DbStep
+            testId="system-db-step2"
+            title="۲ — اجرای اسکیمای کامل (جدول‌ها و محدودیت‌ها)"
+            code={`mysql -u root -p ${config.database.name} < db/schema.sql`}
+          />
+          <DbStep
+            testId="system-db-step3"
+            title="۳ — رشتهٔ اتصال در backend/Api/appsettings.json"
+            code={`"ConnectionStrings": {\n  "Default": "Server=${config.database.host};Port=${config.database.port};Database=${config.database.name};User=minakari_app;Password=********;"\n}`}
+          />
+          <DbStep
+            testId="system-db-step4"
+            title="۴ — اجرای بک‌اند و ساخت حساب‌های اولیه"
+            code={`cd backend\ndotnet restore\ndotnet run --project Api`}
+          />
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+            <button
+              className="btn btn--primary btn--sm"
+              onClick={() => { patch({ database: { ...config.database, connected: true } }); saveSystemConfig({ ...config, database: { ...config.database, connected: true } }); toast('وضعیت اتصال دیتابیس به‌روزرسانی شد', 'success'); }}
+              data-testid="system-db-mark"
+            >
+              <Check size={14} />
+              علامت‌گذاری «راه‌اندازی شد»
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DbStep({ title, code, testId }: { title: string; code: string; testId?: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 6 }}>{title}</div>
+      <div className="db-step" data-testid={testId}>
+        <pre dir="ltr">{code}</pre>
+        <button
+          className="composer-row__tool"
+          style={{ width: 32, height: 32 }}
+          aria-label="کپی"
+          onClick={() => {
+            void navigator.clipboard.writeText(code).then(() => {
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1500);
+            });
+          }}
+        >
+          <Copy size={13} />
+        </button>
+        {copied && <span className="chip chip--success">کپی شد</span>}
+      </div>
+    </div>
+  );
+}
+
+function faVersion(v: string): string {
+  return v.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+}

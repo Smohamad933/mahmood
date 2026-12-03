@@ -1,0 +1,57 @@
+// =====================================================================
+// پیکربندی سامانه — فقط مدیر ارشد (Root) دسترسی دارد.
+// در این نسخه در localStorage نگه داشته می‌شود و در نسخهٔ عملیاتی
+// معادل فیلدهای backend/Api/appsettings.json + جدول SystemConfig است.
+// هیچ مقدار حساسی در لاگ یا UI نمایش داده نمی‌شود (ورودی‌ها masked).
+// =====================================================================
+
+export interface SystemConfig {
+  fontId: string;
+  telegram: {
+    botToken: string;
+    botUsername: string;
+    proxyEnabled: boolean;
+    socksHost: string;
+    socksPort: string;
+  };
+  sms: {
+    provider: 'kavenegar' | 'melipayamak' | 'ghasedak' | '';
+    apiKey: string;
+    senderLine: string;
+    enabled: boolean;
+  };
+  database: {
+    host: string;
+    port: string;
+    name: string;
+    user: string;
+    connected: boolean;
+  };
+}
+
+const KEY = 'minakari-system-config';
+
+export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
+  fontId: 'vazirmatn',
+  telegram: { botToken: '', botUsername: '', proxyEnabled: true, socksHost: '127.0.0.1', socksPort: '10808' },
+  sms: { provider: '', apiKey: '', senderLine: '', enabled: false },
+  database: { host: '127.0.0.1', port: '3306', name: 'minakari', user: 'minakari_app', connected: false },
+};
+
+export function getSystemConfig(): SystemConfig {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...DEFAULT_SYSTEM_CONFIG };
+    return { ...DEFAULT_SYSTEM_CONFIG, ...JSON.parse(raw) } as SystemConfig;
+  } catch {
+    return { ...DEFAULT_SYSTEM_CONFIG };
+  }
+}
+
+export function saveSystemConfig(config: SystemConfig): void {
+  localStorage.setItem(KEY, JSON.stringify(config));
+}
+
+export function resetSystemConfig(): void {
+  localStorage.removeItem(KEY);
+}

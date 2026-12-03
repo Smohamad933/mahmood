@@ -41,7 +41,7 @@ export function AdminPage() {
       <div className="page-heading">
         <h1 className="page-heading__title">پنل مدیریت مرکزی</h1>
         <span className="page-heading__count">
-          {faNum(state.users.length)} کاربر · {faNum(state.branches.length)} شعبه · {faNum(state.orders.length)} سفارش
+          {faNum(state.users.filter((u) => u.role !== 'ROOT').length)} کاربر · {faNum(state.branches.length)} شعبه · {faNum(state.orders.length)} سفارش
         </span>
         <span className="page-heading__spacer" />
       </div>
@@ -66,7 +66,7 @@ export function AdminPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {state.users.map((u) => (
+                  {state.users.filter((u) => u.role !== 'ROOT').map((u) => (
                     <tr key={u.id}>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

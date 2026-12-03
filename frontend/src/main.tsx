@@ -10,6 +10,12 @@ import '@fontsource/vazirmatn/600.css';
 import '@fontsource/vazirmatn/700.css';
 import '@fontsource/vazirmatn/800.css';
 import './styles/global.css';
+import { applyFontSetting } from './lib/root';
+import { getSystemConfig } from './lib/systemConfig';
+
+
+// فونت انتخابی مدیر ارشد — پیش از رندر اعمال می‌شود
+applyFontSetting(getSystemConfig().fontId);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -4,6 +4,7 @@
 // =====================================================================
 
 export type Role = 'STORE' | 'WORKSHOP';
+export type RootRole = Role | 'ADMIN' | 'ROOT';
 export type BranchKind = 'STORE' | 'WORKSHOP';
 export type OrderType = 'CUSTOMER' | 'STORE';
 export type OrderPriority = 'URGENT' | 'NORMAL';
@@ -36,7 +37,7 @@ export interface DemoUser {
   publicId: string;
   name: string;
   phone: string;
-  role: Role | 'ADMIN';
+  role: Role | 'ADMIN' | 'ROOT';
   branchId: string;
   isBranchManager?: boolean;
   isAdmin?: boolean;

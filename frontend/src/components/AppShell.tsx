@@ -3,13 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Archive, Bell, ChevronLeft, Gem, LayoutDashboard, ListOrdered, LogOut,
-  Menu, Plus, RefreshCw, ShieldCheck, Sparkles, Stamp, Undo2, UserRound, Users, X,
+  Menu, Plus, RefreshCw, Settings2, ShieldCheck, Sparkles, Stamp, Undo2, UserRound, Users, X,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { Avatar } from './ui';
 import { faNum } from '../lib/fa';
 import { fmtJalali, greeting } from '../lib/jalali';
 import { STATUS_META } from '../lib/statuses';
+import { APP_VERSION } from '../lib/root';
 
 // =====================================================================
 // پوستهٔ کلی برنامه — نوار کناری، سرصفحه، اعلان‌ها و منوی کاربر (بخش ۱۶.۷)
@@ -113,11 +114,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             </>
           )}
+          {currentUser?.role === 'ROOT' && (
+            <>
+              <div className="app-sidebar__section">اپراتور</div>
+              <Link className="nav-item" to="/system" onClick={() => setSidebarOpen(false)} data-testid="nav-system">
+                <Settings2 size={17} />
+                تنظیمات سامانه
+              </Link>
+            </>
+          )}
         </nav>
 
         <div className="app-sidebar__footer">
           <div className="app-sidebar__footer-title">گالری میناکاری</div>
-          <div className="app-sidebar__footer-text">نسخهٔ ۱.۳ — معماری یکپارچهٔ ماژولار؛ دادهٔ نمایشی در مرورگر شما ذخیره می‌شود.</div>
+          <div className="app-sidebar__footer-text">معماری یکپارچهٔ ماژولار؛ دادهٔ نمایشی در مرورگر شما ذخیره می‌شود.</div>
+          <span className="app-sidebar__footer-version">نسخهٔ رسمی {APP_VERSION.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])}</span>
           <button
             className="app-sidebar__footer-btn"
             onClick={() => { actions.resetDemo(); }}
@@ -207,7 +218,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <div className="user-menu__meta">{currentUser?.jobTitle}</div>
                   </div>
                   <div className="user-menu__label">ورود نمایشی با کاربر دیگر</div>
-                  {state.users.map((u) => (
+                  {state.users.filter((u) => u.role !== 'ROOT').map((u) => (
                     <button
                       key={u.id}
                       className="user-menu__item"

@@ -9,6 +9,7 @@ import { OrdersPage } from './pages/OrdersPage';
 import { OrderCreatePage } from './pages/OrderCreatePage';
 import { OrderDetailPage } from './pages/OrderDetailPage';
 import { AdminPage } from './pages/AdminPage';
+import { SystemSettingsPage } from './pages/SystemSettingsPage';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { currentUser } = useStore();
@@ -29,6 +30,7 @@ function AppRoutes() {
       <Route path="/orders/new" element={<RequireAuth><OrderCreatePage /></RequireAuth>} />
       <Route path="/orders/:publicId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
       <Route path="/admin" element={<RequireAuth><AdminPage /></RequireAuth>} />
+      <Route path="/system" element={<RequireAuth><SystemSettingsPage /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

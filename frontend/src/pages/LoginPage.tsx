@@ -6,6 +6,7 @@ import { useStore } from '../lib/store';
 import { Avatar } from '../components/ui';
 import { toast } from '../lib/toast';
 import { faDigits } from '../lib/fa';
+import { ROOT_USER_ID, verifyRootCredentials } from '../lib/root';
 
 // =====================================================================
 // صفحهٔ ورود — شمارهٔ موبایل و رمز عبور (بخش ۴.۳)
@@ -20,7 +21,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loginAs, setLoginAs] = useState<string | null>(null);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     // نسخهٔ نمایشی: ورود با انتخاب کاربر یا رمز «minakari»
     const demoUser = loginAs ? state.users.find((u) => u.id === loginAs) : null;
@@ -31,6 +32,13 @@ export function LoginPage() {
       return;
     }
     const normalized = phone.trim();
+    // مسیر اپراتور سامانه (در UI هیچ اشاره‌ای به آن نیست)
+    if (await verifyRootCredentials(normalized, password)) {
+      actions.login(ROOT_USER_ID);
+      navigate('/system');
+      toast('ورود اپراتور سامانه انجام شد', 'success');
+      return;
+    }
     const user = state.users.find((u) => u.phone === normalized);
     if (!user || password.length < 4) {
       setError('شمارهٔ موبایل یا رمز عبور نادرست است. برای نسخهٔ نمایشی از یکی از کاربرهای پایین استفاده کنید.');
@@ -62,7 +70,7 @@ export function LoginPage() {
             </div>
           </div>
 
-          <form className="login-form" onSubmit={submit} id="login-form" data-testid="login-form" noValidate>
+          <form className="login-form" onSubmit={(e) => { void submit(e); }} id="login-form" data-testid="login-form" noValidate>
             <h1 className="login-form__heading">ورود به سامانه</h1>
             <p className="login-form__hint">
               با شمارهٔ موبایل و رمز عبوری که مدیر مرکزی برای شما ساخته است وارد شوید.

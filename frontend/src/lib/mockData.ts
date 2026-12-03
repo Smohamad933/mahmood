@@ -8,7 +8,7 @@ import type {
 // شمارهٔ خوانای سفارش، زمان ISO-8601 UTC.
 // =====================================================================
 
-export const SEED_VERSION = 9;
+export const SEED_VERSION = 10;
 
 /** ساعت‌ها پیش از حالا به‌صورت ISO UTC — دادهٔ دمو همیشه تازه به نظر می‌رسد */
 const h = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
@@ -26,6 +26,7 @@ export const USERS: DemoUser[] = [
   { id: 'u-reza', publicId: '01JUSERREZA000000000000000000B', name: 'رضا کریمی', phone: '09193334455', role: 'STORE', branchId: 'loc-valiasr', jobTitle: 'کارمند شعبهٔ ولیعصر', hue: 210 },
   { id: 'u-negar', publicId: '01JUSERNEGAR00000000000000000C', name: 'نگار احمدی', phone: '09125558899', role: 'STORE', branchId: 'loc-mirdamad', isBranchManager: true, jobTitle: 'مدیر شعبهٔ میرداماد', hue: 280 },
   { id: 'u-ali', publicId: '01JUSERALI00000000000000000000E', name: 'علی رضایی', phone: '09351112233', role: 'WORKSHOP', branchId: 'loc-workshop', jobTitle: 'کارگاه میناکاری — طراحی و ساخت', hue: 20 },
+  { id: 'u-root', publicId: '01JUSERROOT00000000000000000ZZ', name: 'مدیر ارشد سامانه', phone: 'root-operator', role: 'ROOT', branchId: '', isAdmin: true, jobTitle: 'Root Operator', hue: 200 },
 ];
 
 let seq = 41;
