@@ -2054,3 +2054,46 @@ h1, h2, h3, h4 { margin: 0; font-weight: 800; }
 .app-header__cluster .user-chip:hover { border-color: transparent; }
 /* هم‌قد شدن جست‌وجو با خوشه */
 .app-header__search { height: 42px; padding-top: 0; padding-bottom: 0; }
+
+/* =====================================================================
+   ریسپانسیو نسخهٔ ۳ — نتیجهٔ ممیزی کامل سرریز افقی در ۳۹۰px
+   ===================================================================== */
+
+/* شبکهٔ ایمن عمودی: هیچ عناصری نباید صفحه را افقی‌اسکرول کند */
+html, body { overflow-x: clip; }
+img { max-width: 100%; }
+
+@media (max-width: 860px) {
+  /* جدول سفارش‌ها: ۳ ستون (شماره، سفارش، وضعیت) + شکستن متن عنوان */
+  .orders-table__head th:nth-child(n+4), .orders-table__row td:nth-child(n+4) { display: none; }
+  .orders-table__head th { padding: 10px 10px; font-size: 10.5px; }
+  .orders-table__row td { padding: 12px 10px; }
+  .order-row__title-cell { width: auto; }
+  .order-row__title { white-space: normal; line-height: 1.7; font-size: 12.5px; }
+  .order-row__number { font-size: 11px; }
+
+  /* جدول‌های مدیریت: حداکثر ۳ ستون + شکستن متن */
+  .admin-table th, .admin-table td { padding: 10px 10px; }
+  .admin-table th:nth-child(n+4), .admin-table td:nth-child(n+4) { display: none; }
+  .admin-table td { word-break: break-word; }
+
+  /* قهرمان صفحهٔ سفارش جمع‌تر */
+  .order-hero__title { font-size: 20px; }
+
+  /* پنل فیلتر فشرده */
+  .orders-filter-panel { padding: 12px 14px; }
+}
+
+@media (max-width: 560px) {
+  /* جدول مدیریت: ۲ ستون */
+  .admin-table th:nth-child(n+3), .admin-table td:nth-child(n+3) { display: none; }
+
+  /* هر عنصر پهن از عرض صفحه بیرون نزند */
+  .empty-state__text { width: 100%; }
+  .order-summary dl { gap: 8px 14px; }
+  .order-hero__title { font-size: 19px; }
+
+  /* ویجت‌های داشبورد نفس بکشند */
+  .dashboard-summary { gap: 8px; }
+  .stat-card { padding: 14px 14px; }
+}
