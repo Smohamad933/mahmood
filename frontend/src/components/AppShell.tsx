@@ -167,14 +167,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="app-main">
         {/* سرصفحه */}
         <header className="app-header" data-testid="app-header">
-          <button
-            className="app-header__icon-btn app-header__icon-btn--mobile"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="بازکردن منو"
-          >
-            <Menu size={17} />
-          </button>
-
           <div className="app-header__search" data-testid="header-search">
             <ListOrdered size={15} />
             <input
@@ -187,23 +179,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             />
           </div>
 
-          <div className="app-header__spacer" />
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--ink-2)', fontSize: 12.5, fontWeight: 600 }} className="app-header__date">
-            {fmtJalali(new Date())}
-          </div>
-
-          <button
-            className="app-header__icon-btn"
-            onClick={() => { setNotifOpen(true); }}
-            aria-label={`اعلان‌ها (${unreadCount} خوانده‌نشده)`}
-            data-testid="notifications-button"
-          >
-            <Bell size={17} />
-            {unreadCount > 0 && <span className="app-header__bell-dot" />}
-          </button>
-
-          <div ref={userMenuRef} style={{ position: 'relative' }}>
+          {/* خوشهٔ یکپارچهٔ پایان هدر: تاریخ | اعلان | کاربر */}
+          <div className="app-header__cluster">
+            <div className="app-header__cluster-date">{fmtJalali(new Date())}</div>
+            <span className="app-header__cluster-sep" />
+            <button
+              className="app-header__icon-btn"
+              onClick={() => { setNotifOpen(true); }}
+              aria-label={`اعلان‌ها (${unreadCount} خوانده‌نشده)`}
+              data-testid="notifications-button"
+            >
+              <Bell size={17} />
+              {unreadCount > 0 && <span className="app-header__bell-dot" />}
+            </button>
+            <span className="app-header__cluster-sep" />
+            <div ref={userMenuRef} style={{ position: 'relative' }}>
             <button
               className="user-chip"
               onClick={() => setUserMenuOpen((v) => !v)}
@@ -254,6 +244,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
           </div>
         </header>
 
