@@ -2,9 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Archive, ChevronLeft, Clock3, Flame, Gem, Hammer,
-  Mail, PackageCheck, PenTool, ShieldCheck, Sparkles,
-} from 'lucide-react';
+  Archive02Icon as Archive,
+  ArrowLeft02Icon as ChevronLeft,
+  Clock03Icon as Clock3,
+  FireIcon as Flame,
+  GemIcon as Gem,
+  LegalHammerIcon as Hammer,
+  Mail01Icon as Mail,
+  PackageDeliveredIcon as PackageCheck,
+  Edit01Icon as PenTool,
+  Shield02Icon as ShieldCheck,
+  SparklesIcon as Sparkles,
+} from 'hugeicons-react';
 import type { Order } from '../lib/types';
 import { queueSort, useStore, visibleOrders, branchById, userById } from '../lib/store';
 import { ActionOrderCard } from '../components/ActionOrderCard';

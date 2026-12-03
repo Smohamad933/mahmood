@@ -1,7 +1,19 @@
 import {
-  Archive, Ban, ChevronLeft, Clock3, Hammer, PackageCheck, PackageOpen,
-  PenTool, Search, Stamp, Truck, Undo2, XCircle, AlertTriangle,
-} from 'lucide-react';
+  Archive02Icon as Archive,
+  CancelCircleIcon as Ban,
+  ArrowLeft02Icon as ChevronLeft,
+  Clock03Icon as Clock3,
+  LegalHammerIcon as Hammer,
+  PackageDeliveredIcon as PackageCheck,
+  PackageOpenIcon as PackageOpen,
+  Edit01Icon as PenTool,
+  Search01Icon as Search,
+  StampIcon as Stamp,
+  DeliveryTruck01Icon as Truck,
+  Undo02Icon as Undo2,
+  CancelCircleIcon as XCircle,
+  Alert02Icon as AlertTriangle,
+} from 'hugeicons-react';
 import type { OrderPriority, OrderStatus } from '../lib/types';
 import { STATUS_META } from '../lib/statuses';
 import { useNow } from './ui';

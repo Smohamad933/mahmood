@@ -1,7 +1,16 @@
 import {
-  Archive, Check, ClipboardCheck, FilePlus2, Hammer, PackageCheck,
-  PackageOpen, PenTool, Stamp, Truck, X,
-} from 'lucide-react';
+  Archive02Icon as Archive,
+  Tick01Icon as Check,
+  ClipboardIcon as ClipboardCheck,
+  FileAddIcon as FilePlus2,
+  LegalHammerIcon as Hammer,
+  PackageDeliveredIcon as PackageCheck,
+  PackageOpenIcon as PackageOpen,
+  Edit01Icon as PenTool,
+  StampIcon as Stamp,
+  DeliveryTruck01Icon as Truck,
+  Cancel01Icon as X,
+} from 'hugeicons-react';
 import type { Order } from '../lib/types';
 import { WORKFLOW_STEPS, STATUS_STEP } from '../lib/statuses';
 import { faDigits } from '../lib/fa';

@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import {
-  Bot, Check, Copy, Database, Download, KeyRound, Mail, RefreshCw, Save,
-  Send, ShieldCheck, Trash2, Type, Upload,
-} from 'lucide-react';
+  ChatBotIcon as Bot,
+  Tick01Icon as Check,
+  Copy01Icon as Copy,
+  Database01Icon as Database,
+  Download04Icon as Download,
+  Key01Icon as KeyRound,
+  Mail01Icon as Mail,
+  RefreshIcon as RefreshCw,
+  FloppyDiskIcon as Save,
+  SentIcon as Send,
+  Shield02Icon as ShieldCheck,
+  Delete02Icon as Trash2,
+  TextIcon as Type,
+  Upload04Icon as Upload,
+} from 'hugeicons-react';
 import { useStore } from '../lib/store';
 import { toast } from '../lib/toast';
 import { APP_VERSION, FONT_OPTIONS, applyFontSetting, registerCustomFont } from '../lib/root';

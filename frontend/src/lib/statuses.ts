@@ -14,7 +14,7 @@ export interface StatusMeta {
   bg: string;
   /** رنگ خط */
   line: string;
-  /** آیکون lucide */
+  /** آیکون */
   icon: string;
 }
 

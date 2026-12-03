@@ -2,9 +2,25 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Archive, Bell, ChevronLeft, Gem, LayoutDashboard, ListOrdered, LogOut,
-  Menu, Plus, RefreshCw, Settings2, ShieldCheck, Sparkles, Stamp, Undo2, UserRound, Users, X,
-} from 'lucide-react';
+  Archive02Icon as Archive,
+  Notification03Icon as Bell,
+  ArrowLeft02Icon as ChevronLeft,
+  GemIcon as Gem,
+  DashboardBrowsingIcon as LayoutDashboard,
+  TaskDone01Icon as ListOrdered,
+  Logout01Icon as LogOut,
+  Menu01Icon as Menu,
+  Add01Icon as Plus,
+  RefreshIcon as RefreshCw,
+  Settings02Icon as Settings2,
+  Shield02Icon as ShieldCheck,
+  SparklesIcon as Sparkles,
+  StampIcon as Stamp,
+  Undo02Icon as Undo2,
+  UserIcon as UserRound,
+  UserMultipleIcon as Users,
+  Cancel01Icon as X,
+} from 'hugeicons-react';
 import { useStore } from '../lib/store';
 import { Avatar } from './ui';
 import { faNum } from '../lib/fa';

@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Archive, ChevronLeft, Flame, Gem, List, Plus, Rows3, Search,
-} from 'lucide-react';
+  Archive02Icon as Archive,
+  ArrowLeft02Icon as ChevronLeft,
+  FireIcon as Flame,
+  GemIcon as Gem,
+  LeftToRightListBulletIcon as List,
+  Add01Icon as Plus,
+  GridTableIcon as Rows3,
+  Search01Icon as Search,
+} from 'hugeicons-react';
 import type { Order, OrderStatus } from '../lib/types';
 import { branchById, queueSort, useStore, visibleOrders } from '../lib/store';
 import { ActionOrderCard } from '../components/ActionOrderCard';

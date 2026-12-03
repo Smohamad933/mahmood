@@ -2,9 +2,23 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeft, ArrowRight, Building2, Check, Gem, ImagePlus, Mic, Package, Phone, Scale,
-  Square, Store, Tag, Trash2, UserRound, CheckCircle2,
-} from 'lucide-react';
+  ArrowLeft02Icon as ArrowLeft,
+  ArrowRight02Icon as ArrowRight,
+  Building02Icon as Building2,
+  Tick01Icon as Check,
+  GemIcon as Gem,
+  ImageAdd01Icon as ImagePlus,
+  Mic01Icon as Mic,
+  Package01Icon as Package,
+  CallIcon as Phone,
+  WeightScaleIcon as Scale,
+  StopIcon as Square,
+  Store01Icon as Store,
+  Tag01Icon as Tag,
+  Delete02Icon as Trash2,
+  UserIcon as UserRound,
+  Tick02Icon as CheckCircle2,
+} from 'hugeicons-react';
 import { useStore } from '../lib/store';
 import { JalaliPicker, VoicePlayer } from '../components/ui';
 import { toast } from '../lib/toast';

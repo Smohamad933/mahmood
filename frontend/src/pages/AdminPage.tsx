@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
 import {
-  Building2, Clock3, Gem, ShieldCheck, UserRound, Users,
-} from 'lucide-react';
+  Building02Icon as Building2,
+  Clock03Icon as Clock3,
+  GemIcon as Gem,
+  Shield02Icon as ShieldCheck,
+  UserIcon as UserRound,
+  UserMultipleIcon as Users,
+} from 'hugeicons-react';
 import { branchById, useStore, visibleOrders, userById } from '../lib/store';
 import { Avatar, EmptyState } from '../components/ui';
 import { faNum, maskPhone } from '../lib/fa';

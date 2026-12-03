@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Info, XCircle } from 'lucide-react';
+import {
+  Tick02Icon as CheckCircle2,
+  InformationCircleIcon as Info,
+  CancelCircleIcon as XCircle,
+} from 'hugeicons-react';
 
 // =====================================================================
 // اعلان‌های لحظه‌ای رابط کاربری (toast) — ساده و بدون وابستگی به store

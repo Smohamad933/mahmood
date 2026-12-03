@@ -2,11 +2,36 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowRight, Ban, Building2, CalendarClock, Check, CheckCheck, Clock3,
-  FileAudio, Gem, Hammer, History, ImageIcon, MessageSquare, Mic, Package,
-  PackageCheck, Paperclip, PenTool, ReceiptText, RotateCcw, Scale, Send,
-  ShieldCheck, SquarePen, Stamp, Truck, Undo2, UserRound, XCircle,
-} from 'lucide-react';
+  ArrowRight02Icon as ArrowRight,
+  CancelCircleIcon as Ban,
+  Building02Icon as Building2,
+  Calendar03Icon as CalendarClock,
+  Tick01Icon as Check,
+  TickDouble01Icon as CheckCheck,
+  Clock03Icon as Clock3,
+  FileAudioIcon as FileAudio,
+  GemIcon as Gem,
+  LegalHammerIcon as Hammer,
+  WorkHistoryIcon as History,
+  Image01Icon as ImageIcon,
+  Message01Icon as MessageSquare,
+  Mic01Icon as Mic,
+  Package01Icon as Package,
+  PackageDeliveredIcon as PackageCheck,
+  Attachment01Icon as Paperclip,
+  Edit01Icon as PenTool,
+  Ticket01Icon as ReceiptText,
+  RotateLeft01Icon as RotateCcw,
+  WeightScaleIcon as Scale,
+  SentIcon as Send,
+  Shield02Icon as ShieldCheck,
+  PencilEdit01Icon as SquarePen,
+  StampIcon as Stamp,
+  DeliveryTruck01Icon as Truck,
+  Undo02Icon as Undo2,
+  UserIcon as UserRound,
+  CancelCircleIcon as XCircle,
+} from 'hugeicons-react';
 import type { OrderStatus } from '../lib/types';
 import { branchById, useStore, userById } from '../lib/store';
 import {

@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Gem, Lock, Phone, Sparkles, Workflow } from 'lucide-react';
+import {
+  ArrowLeft02Icon as ArrowLeft,
+  GemIcon as Gem,
+  LockIcon as Lock,
+  CallIcon as Phone,
+  SparklesIcon as Sparkles,
+  WorkflowSquare01Icon as Workflow,
+} from 'hugeicons-react';
 import { useStore } from '../lib/store';
 import { Avatar } from '../components/ui';
 import { toast } from '../lib/toast';

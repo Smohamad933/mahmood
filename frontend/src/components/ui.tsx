@@ -1,10 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  AlertTriangle, BadgeCheck, Ban, CheckCircle2, CircleAlert, Hammer, Hourglass,
-  MessageCircleQuestion, PackageCheck, PackageOpen, Pause, PenTool, Play, Search, Stamp, Truck,
-  Undo2, X, XCircle, Archive,
-} from 'lucide-react';
+  Alert02Icon as AlertTriangle,
+  CheckmarkBadge02Icon as BadgeCheck,
+  CancelCircleIcon as Ban,
+  Tick02Icon as CheckCircle2,
+  AlertCircleIcon as CircleAlert,
+  LegalHammerIcon as Hammer,
+  HourglassIcon as Hourglass,
+  MessageQuestionIcon as MessageCircleQuestion,
+  PackageDeliveredIcon as PackageCheck,
+  PackageOpenIcon as PackageOpen,
+  PauseIcon as Pause,
+  Edit01Icon as PenTool,
+  PlayIcon as Play,
+  Search01Icon as Search,
+  StampIcon as Stamp,
+  DeliveryTruck01Icon as Truck,
+  Undo02Icon as Undo2,
+  Cancel01Icon as X,
+  CancelCircleIcon as XCircle,
+  Archive02Icon as Archive,
+} from 'hugeicons-react';
 import type { DemoUser, OrderPriority, OrderStatus } from '../lib/types';
 import { PRIORITY_LABEL, STATUS_META } from '../lib/statuses';
 import { faNum, faDigits } from '../lib/fa';
