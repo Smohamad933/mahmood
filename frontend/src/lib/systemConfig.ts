@@ -7,12 +7,16 @@
 
 export interface SystemConfig {
   fontId: string;
+  /** فونت دلخواه آپلودشده (dataURL در localStorage) */
+  fontCustom?: { name: string; dataUrl: string };
   telegram: {
     botToken: string;
     botUsername: string;
     proxyEnabled: boolean;
     socksHost: string;
     socksPort: string;
+    /** کانفیگ کامل V2Ray — JSON یا لینک اشتراک (vmess:// / vless://) */
+    v2rayConfig: string;
   };
   sms: {
     provider: 'kavenegar' | 'melipayamak' | 'ghasedak' | '';
@@ -33,7 +37,7 @@ const KEY = 'minakari-system-config';
 
 export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   fontId: 'vazirmatn',
-  telegram: { botToken: '', botUsername: '', proxyEnabled: true, socksHost: '127.0.0.1', socksPort: '10808' },
+  telegram: { botToken: '', botUsername: '', proxyEnabled: true, socksHost: '127.0.0.1', socksPort: '10808', v2rayConfig: '' },
   sms: { provider: '', apiKey: '', senderLine: '', enabled: false },
   database: { host: '127.0.0.1', port: '3306', name: 'minakari', user: 'minakari_app', connected: false },
 };

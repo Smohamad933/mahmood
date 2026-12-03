@@ -136,7 +136,7 @@ export function OrderCreatePage() {
               {t}
             </button>
           ))}
-          <div style={{ padding: '14px 16px', fontSize: 11.5, color: 'var(--ink-3)', lineHeight: 2.1 }}>
+          <div className="wizard-steps__hint" style={{ padding: '14px 16px', fontSize: 11.5, color: 'var(--ink-3)', lineHeight: 2.1 }}>
             هر سفارش یک پروندهٔ مستقل می‌سازد؛ پس از ثبت، کارگاه برای بررسی و پذیرش اعلان دریافت می‌کند.
           </div>
         </div>

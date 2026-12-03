@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import {
-  Bot, Check, Copy, Database, KeyRound, Mail, RefreshCw, Save,
-  Send, ShieldCheck, Type,
+  Bot, Check, Copy, Database, Download, KeyRound, Mail, RefreshCw, Save,
+  Send, ShieldCheck, Trash2, Type, Upload,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { toast } from '../lib/toast';
-import { APP_VERSION, FONT_OPTIONS, applyFontSetting } from '../lib/root';
+import { APP_VERSION, FONT_OPTIONS, applyFontSetting, registerCustomFont } from '../lib/root';
 import {
   DEFAULT_SYSTEM_CONFIG, getSystemConfig, saveSystemConfig,
   type SystemConfig,
@@ -21,6 +21,7 @@ import {
 export function SystemSettingsPage() {
   const { currentUser } = useStore();
   const [config, setConfig] = useState<SystemConfig>(getSystemConfig);
+  const fontInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setConfig(getSystemConfig());
@@ -77,6 +78,75 @@ export function SystemSettingsPage() {
               </button>
             ))}
           </div>
+          {/* فونت دلخواه آپلودشده */}
+          <div className="detail-section-title" style={{ marginTop: 18 }}><Upload size={14} /> فونت دلخواه (آپلود فایل)</div>
+          <div className="proposal-upload">
+            {config.fontCustom && config.fontId === 'custom' ? (
+              <div className="voice-rec__row">
+                <span className="chip chip--gold"><Check size={12} /> فعال: {config.fontCustom.name}</span>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => fontInputRef.current?.click()}
+                  data-testid="system-font-reupload"
+                >
+                  <Upload size={13} />
+                  بارگذاری فایل دیگر
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--danger btn--sm"
+                  onClick={() => { patch({ fontCustom: undefined, fontId: 'vazirmatn' }); applyFontSetting('vazirmatn'); }}
+                >
+                  <Trash2 size={13} />
+                  حذف فونت دلخواه
+                </button>
+              </div>
+            ) : (
+              <label className="proposal-upload__drop" htmlFor="system-font-upload" data-testid="system-font-upload">
+                <Upload size={20} />
+                <span>{config.fontCustom ? `فایل ذخیره‌شده: ${config.fontCustom.name} — برای فعال‌سازی دکمهٔ زیر` : 'انتخاب فایل فونت فارسی'}</span>
+                <span className="proposal-upload__hint">WOFF / WOFF2 / TTF / OTF — تا ۵ مگابایت؛ بلافاصله روی همهٔ صفحات اعمال می‌شود</span>
+              </label>
+            )}
+            <input
+              type="file"
+              id="system-font-upload"
+              accept=".woff,.woff2,.ttf,.otf,font/woff,font/woff2,font/ttf,font/otf"
+              style={{ display: 'none' }}
+              ref={fontInputRef}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.size > 5 * 1024 * 1024) { toast('حجم فایل فونت باید کمتر از ۵ مگابایت باشد', 'error'); return; }
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const dataUrl = String(reader.result);
+                  const next: SystemConfig = { ...config, fontCustom: { name: file.name, dataUrl }, fontId: 'custom' };
+                  setConfig(next);
+                  saveSystemConfig(next);
+                  void registerCustomFont(dataUrl).then(() => {
+                    applyFontSetting('custom');
+                    toast(`فونت «${file.name}» روی کل سیستم اعمال شد`, 'success');
+                  });
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+              }}
+            />
+            {config.fontCustom && config.fontId !== 'custom' && (
+              <div style={{ marginTop: 8 }}>
+                <button
+                  className="btn btn--gold btn--sm"
+                  onClick={() => { patch({ fontId: 'custom' }); applyFontSetting('custom'); }}
+                  data-testid="system-font-activate-custom"
+                >
+                  فعال‌سازی فونت آپلودشده
+                </button>
+              </div>
+            )}
+          </div>
+
           <div style={{ marginTop: 16 }}>
             <button className="btn btn--primary btn--sm" onClick={() => persist('فونت')}>
               <Save size={14} />
@@ -168,7 +238,70 @@ export function SystemSettingsPage() {
             در نسخهٔ عملیاتی این مقادیر به <code dir="ltr">backend/Api/appsettings.json</code> منتقل می‌شود و کارگر اعلان‌ها از
             پروکسی SOCKS محلی برای رسیدن به API تلگرام/بله استفاده می‌کند.
           </p>
-          <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+
+          {/* کانفیگ کامل V2Ray */}
+          <div className="detail-section-title" style={{ marginTop: 20 }}><ShieldCheck size={14} /> کانفیگ کامل V2Ray</div>
+          <p className="form-field__hint" style={{ marginBottom: 8 }}>
+            کانفیگ سرور خود را اینجا بچسبانید — JSON کامل V2Ray یا لینک اشتراک <code dir="ltr">vmess://…</code>.
+            برای کارگر اعلان‌ها فقط ورودی SOCKS محلی لازم است.
+          </p>
+          <textarea
+            className="form-field__control"
+            rows={8}
+            dir="ltr"
+            style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 12, borderRadius: 14 }}
+            value={config.telegram.v2rayConfig}
+            onChange={(e) => patch({ telegram: { ...config.telegram, v2rayConfig: e.target.value } })}
+            placeholder={'{\n  "inbounds": [{ "protocol": "socks", "listen": "127.0.0.1", "port": 10808 }],\n  "outbounds": [ … ]\n}\n\nیا vmess://eyJ2IjoiMiIsInBzIjoi…'}
+            data-testid="system-v2ray-config"
+          />
+          <div className="voice-rec__row" style={{ marginTop: 10 }}>
+            <button
+              className="btn btn--ghost btn--sm"
+              disabled={!config.telegram.v2rayConfig.trim()}
+              onClick={() => {
+                const extracted = extractSocksFromV2rayConfig(config.telegram.v2rayConfig);
+                if (!extracted) {
+                  toast('ورودی SOCKS در کانفیگ پیدا نشد؛ پورت ورودی را دستی وارد کنید', 'error');
+                  return;
+                }
+                patch({ telegram: { ...config.telegram, socksHost: extracted.host, socksPort: extracted.port } });
+                toast(`SOCKS استخراج شد: ${extracted.host}:${extracted.port} — دکمهٔ ذخیره را بزنید`, 'success');
+              }}
+              data-testid="system-v2ray-extract"
+            >
+              <ShieldCheck size={13} />
+              استخراج خودکار SOCKS
+            </button>
+            <button
+              className="btn btn--ghost btn--sm"
+              onClick={() => {
+                void navigator.clipboard.writeText(V2RAY_TEMPLATE).then(() => toast('قالب کانفیگ کپی شد', 'success'));
+              }}
+              data-testid="system-v2ray-template-copy"
+            >
+              <Copy size={13} />
+              کپی قالب آمادهٔ کارگاه
+            </button>
+            <button
+              className="btn btn--ghost btn--sm"
+              onClick={() => {
+                const blob = new Blob([config.telegram.v2rayConfig.trim() || V2RAY_TEMPLATE], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'v2ray-config.json';
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              data-testid="system-v2ray-download"
+            >
+              <Download size={13} />
+              دانلود کانفیگ
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
             <button className="btn btn--primary btn--sm" onClick={() => persist('تنظیمات ربات')}>
               <Save size={14} />
               ذخیره
@@ -370,3 +503,33 @@ function DbStep({ title, code, testId }: { title: string; code: string; testId?:
 function faVersion(v: string): string {
   return v.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
+
+/** استخراج host:port ورودی SOCKS از JSON کانفیگ V2Ray */
+function extractSocksFromV2rayConfig(raw: string): { host: string; port: string } | null {
+  try {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('vmess://') || trimmed.startsWith('vless://')) return null;
+    const json = JSON.parse(trimmed) as { inbounds?: { protocol?: string; listen?: string; port?: number | string }[] };
+    const inbound = (json.inbounds ?? []).find((i) => (i.protocol ?? '').toLowerCase() === 'socks');
+    if (!inbound?.port) return null;
+    return { host: inbound.listen ?? '127.0.0.1', port: String(inbound.port) };
+  } catch {
+    return null;
+  }
+}
+
+const V2RAY_TEMPLATE = JSON.stringify({
+  log: { loglevel: 'warning' },
+  inbounds: [{
+    tag: 'socks-in',
+    protocol: 'socks',
+    listen: '127.0.0.1',
+    port: 10808,
+    settings: { udp: true },
+  }],
+  outbounds: [
+    { tag: 'proxy', protocol: 'vmess', settings: { vnext: [{ address: 'SERVER_ADDRESS', port: 443, users: [{ id: 'UUID', alterId: 0, security: 'auto' }] }] }, streamSettings: { network: 'tcp', security: 'tls' } },
+    { tag: 'direct', protocol: 'freedom', settings: {} },
+  ],
+  routing: { rules: [{ type: 'field', outboundTag: 'proxy', domain: ['geosite:telegram'] }, { type: 'field', outboundTag: 'direct', ip: ['geoip:private', 'geoip:ir'] }] },
+}, null, 2);

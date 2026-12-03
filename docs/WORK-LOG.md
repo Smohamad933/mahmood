@@ -204,3 +204,11 @@ mahmood/
 - AppShell: آیتم «تنظیمات سامانه» فقط برای ROOT؛ نشان «نسخهٔ رسمی ۱٫۰٫۰» در فوتر سایدبار.
 - README.md بازنویسی شد به مستند رسمی کامل ۱۲ بخشی (قابلیت‌ها، نقش‌ها، گردش کار، نصب DB/بک‌اند/فرانت، پیکربندی ربات/V2Ray/پیامک، کنسول اپراتور بدون افشای اعتبارنامه، نقشهٔ کد، قراردادها، امنیت و استقرار، FAQ).
 - اعتبارسنجی: tsc تمیز، vite build موفق.
+
+## ۱۳. فونت دلخواه + کانفیگ کامل V2Ray + ریسپانسیو و نوار ناوبری موبایل (۲۰۲۶-۱۲-۰۲)
+
+- **آپلود فونت دلخواه**: در کنسول `/system` کارت فونت، باکس آپلود (WOFF/WOFF2/TTF/OTF ≤5MB → dataURL در systemConfig.fontCustom)؛ ثبت با FontFace API (خانوادهٔ MinaCustomFont) و اعمال آنی روی --font؛ فعال/حذف/بارگذاری مجدد؛ در بوت main.tsx از localStorage بازیابی می‌شود.
+- **کانفیگ کامل V2Ray**: بخش جدید در کارت ربات — textarea بزرگ (JSON یا vmess://)، دکمهٔ «استخراج خودکار SOCKS» (parse درbounds/protocol=socks → پر کردن host/port)، «کپی قالب آمادهٔ کارگاه» (config کامل با inbound socks 10808 + outbound vmess + routing تلگرام/ایران) و «دانلود کانفیگ» (فایل v2ray-config.json). فیلد جدید telegram.v2rayConfig در systemConfig.
+- **نوار ناوبری مینیمال موبایل** (≤860px): پیل شناور پایین صفحه (سرمه‌ای، blur، radius 22) با خانه / سفارش‌ها (بَج تعداد) / FAB فیروزه‌ای ثبت سفارش / اعلان‌ها (نقطهٔ unread) / منو (بازکردن کشوی سایدبار). فعال‌سازی با pathname؛ safe-area iOS رعایت شده.
+- **اصلاحات ریسپانسیو**: کشوی سایدبار با مختصات فیزیکی (right:0 + translateX(100%)) تا در RTL درست از لبه خارج شود؛ backdrop جدید برای بستن؛ z-indexها مرتب (nav 44 < backdrop 45 < drawer 46 < drawer اعلان 90)؛ wizard-steps در موبایل ردیف افقی مینیمال با مخفی‌کردن hint؛ padding-bottom صفحات زیر نوار ناوبری (86–96px)؛ form-rowها ≤560px تک‌ستون؛ font-size ورودی‌ها 16px برای جلوگیری از زوم iOS؛ سایدبار موبایل full-height با 100dvh.
+- اعتبارسنجی: tsc تمیز، vite build موفق (CSS 63.7KB).

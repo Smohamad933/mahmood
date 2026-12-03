@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Archive, Bell, ChevronLeft, Gem, LayoutDashboard, ListOrdered, LogOut,
@@ -28,6 +28,7 @@ function NotificationIcon({ eventKey }: { eventKey: string }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { state, currentUser, actions } = useStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -67,6 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-shell">
+      {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-hidden="true" />}
       {/* نوار کناری */}
       <aside className={`app-sidebar ${sidebarOpen ? 'app-sidebar--open' : ''}`} data-testid="app-sidebar">
         <div className="app-sidebar__brand">
@@ -314,6 +316,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* نوار ناوبری موبایل — مینیمال */}
+      <nav className="bottom-nav" aria-label="ناوبری موبایل" data-testid="bottom-nav">
+        <div className="bottom-nav__inner">
+          <Link className={`bottom-nav__item ${location.pathname === '/' ? 'bottom-nav__item--active' : ''}`} to="/" onClick={() => setSidebarOpen(false)}>
+            <LayoutDashboard size={19} />
+            <span>خانه</span>
+          </Link>
+          <Link className={`bottom-nav__item ${location.pathname.startsWith('/orders') && location.pathname !== '/orders/new' ? 'bottom-nav__item--active' : ''}`} to="/orders" onClick={() => setSidebarOpen(false)}>
+            <ListOrdered size={19} />
+            <span>سفارش‌ها</span>
+            {actionCount > 0 && <span className="bottom-nav__badge">{faNum(actionCount)}</span>}
+          </Link>
+          <Link className="bottom-nav__item bottom-nav__item--fab" to="/orders/new" onClick={() => setSidebarOpen(false)} aria-label="ثبت سفارش جدید">
+            <Plus size={20} />
+          </Link>
+          <button
+            className="bottom-nav__item"
+            onClick={() => setNotifOpen(true)}
+            data-testid="bottom-nav-notifications"
+            aria-label={`اعلان‌ها (${unreadCount} خوانده‌نشده)`}
+          >
+            <Bell size={19} />
+            <span>اعلان‌ها</span>
+            {unreadCount > 0 && <span className="bottom-nav__badge bottom-nav__badge--dot" />}
+          </button>
+          <button className="bottom-nav__item" onClick={() => setSidebarOpen(true)} data-testid="bottom-nav-menu" aria-label="بازکردن منو">
+            <Menu size={19} />
+            <span>منو</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

@@ -48,7 +48,28 @@ export const FONT_OPTIONS: FontOption[] = [
 
 export const FONT_STORAGE_KEY = 'minakari-font';
 
+/** فونت دلخواه آپلودشده — از dataURL فونت‌فیس می‌سازد */
+export const CUSTOM_FONT_FAMILY = 'MinaCustomFont';
+export async function registerCustomFont(dataUrl: string): Promise<void> {
+  const existing = [...document.fonts].find((f) => f.family === CUSTOM_FONT_FAMILY);
+  if (existing) document.fonts.delete(existing);
+  const face = new FontFace(CUSTOM_FONT_FAMILY, `url(${dataUrl})`);
+  await face.load();
+  document.fonts.add(face);
+}
+
+import { getSystemConfig } from './systemConfig';
+
 export function applyFontSetting(fontId?: string): void {
+  if (fontId === 'custom') {
+    const { fontCustom } = getSystemConfig();
+    if (fontCustom?.dataUrl) {
+      void registerCustomFont(fontCustom.dataUrl).then(() => {
+        document.documentElement.style.setProperty('--font', `'${CUSTOM_FONT_FAMILY}', system-ui, sans-serif`);
+      });
+    }
+    return;
+  }
   const option = FONT_OPTIONS.find((f) => f.id === fontId) ?? FONT_OPTIONS[0];
   if (option.cssUrl && !document.querySelector(`link[data-font="${option.id}"]`)) {
     const link = document.createElement('link');
