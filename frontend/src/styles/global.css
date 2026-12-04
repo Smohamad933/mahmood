@@ -2119,3 +2119,18 @@ img { max-width: 100%; }
   font-size: 11.5px; color: var(--ink-3); line-height: 2;
   margin: 0 0 12px;
 }
+
+/* =====================================================================
+   ریسپانسیو نسخهٔ ۴ — نتایج ممیزی دوم
+   ===================================================================== */
+@media (max-width: 860px) {
+  /* جلوگیری از زوم خودکار iOS روی فوکوس — در همهٔ عرض‌های موبایل شامل landscape */
+  .form-field__control, .composer-row__input, .app-header__search input { font-size: 16px; }
+  /* textarea کانفیگ V2Ray اندازهٔ inline دارد؛ با !important هم‌خانواده می‌شود */
+  textarea.form-field__control { font-size: 15px !important; }
+  /* تب‌های صفحهٔ سفارش: بدون اسکرول‌بار مرئی */
+  .order-tabs { scrollbar-width: none; }
+  .order-tabs::-webkit-scrollbar { display: none; }
+  /* چت با ارتفاع منطقی‌تر در موبایل */
+  .order-chat { height: 440px; }
+}
