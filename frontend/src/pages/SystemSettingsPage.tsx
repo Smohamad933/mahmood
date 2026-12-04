@@ -282,7 +282,7 @@ export function SystemSettingsPage() {
             </div>
           </div>
           <p className="form-field__hint">
-            در نسخهٔ عملیاتی این مقادیر به <code dir="ltr">backend/Api/appsettings.json</code> منتقل می‌شود و کارگر اعلان‌ها از
+            در نسخهٔ عملیاتی این مقادیر به <code dir="ltr">backend/src/Minakari.Api/appsettings.json</code> منتقل می‌شود و کارگر اعلان‌ها از
             پروکسی SOCKS محلی برای رسیدن به API تلگرام/بله استفاده می‌کند.
           </p>
 
@@ -496,13 +496,13 @@ export function SystemSettingsPage() {
           />
           <DbStep
             testId="system-db-step3"
-            title="۳ — رشتهٔ اتصال در backend/Api/appsettings.json"
+            title="۳ — رشتهٔ اتصال در backend/src/Minakari.Api/appsettings.json"
             code={`"ConnectionStrings": {\n  "Default": "Server=${config.database.host};Port=${config.database.port};Database=${config.database.name};User=minakari_app;Password=********;"\n}`}
           />
           <DbStep
             testId="system-db-step4"
             title="۴ — اجرای بک‌اند و ساخت حساب‌های اولیه"
-            code={`cd backend\ndotnet restore\ndotnet run --project Api`}
+            code={`cd backend\ndotnet restore\ndotnet run --project src/Minakari.Api`}
           />
 
           <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>

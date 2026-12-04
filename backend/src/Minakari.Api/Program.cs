@@ -63,6 +63,23 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// ---------------------------------------------------------------------
+// هم‌خوانی مسیرها با میزبانی IIS: بک‌اند روی ساب‌اپلیکیشن /api نشسته است؛
+// در این حالت IIS پیشوند /api را حذف می‌کند و درخواست با Path=/v1/...
+// می‌رسد؛ در میزبانی مستقل یا ریورس‌پروکسی با Path=/api/v1/... .
+// کنترلرها با قالب api/v1/... مسیردهی شده‌اند؛ پس /v1/... یکسان‌سازی می‌شود
+// تا هر دو حالت به همان کنترلرها برسند.
+// ---------------------------------------------------------------------
+app.Use((context, next) =>
+{
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/v1", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Request.Path = "/api" + path.Value;
+    }
+    return next();
+});
+
 app.UseAuthorization();
 app.MapControllers();
 

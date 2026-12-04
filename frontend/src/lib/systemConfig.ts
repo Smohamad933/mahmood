@@ -45,7 +45,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   fontId: 'vazirmatn',
   telegram: { botToken: '', botUsername: '', proxyEnabled: true, socksHost: '127.0.0.1', socksPort: '10808', v2rayConfig: '' },
   sms: { provider: '', apiKey: '', senderLine: '', enabled: false },
-  database: { host: '127.0.0.1', port: '3306', name: 'minakari', user: 'minakari_app', connected: false },
+  database: { host: 'localhost', port: '5678', name: 'gallery_mahmood', user: 'minakari_app', connected: false },
   install: { completed: false, completedAt: null, adminUsername: null },
 };
 

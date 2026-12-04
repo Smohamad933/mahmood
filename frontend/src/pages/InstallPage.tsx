@@ -59,8 +59,8 @@ export function InstallPage() {
 
   // گام ۱ — دیتابیس
   const [dbHost, setDbHost] = useState(config.database.host || DEFAULT_SYSTEM_CONFIG.database.host);
-  const [dbPort, setDbPort] = useState(config.database.port || '3306');
-  const [dbName, setDbName] = useState(config.database.name || 'minakari');
+  const [dbPort, setDbPort] = useState(config.database.port || '5678');
+  const [dbName, setDbName] = useState(config.database.name || 'gallery_mahmood');
   const [dbUser, setDbUser] = useState(config.database.user || 'minakari_app');
   const [dbPass, setDbPass] = useState('');
   const [dbError, setDbError] = useState<string | null>(null);

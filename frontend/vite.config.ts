@@ -10,5 +10,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     allowedHosts: true,
+    // آدرس پایهٔ API نسبی است (/api/v1)؛ در توسعه به بک‌اند محلی پروکسی می‌شود
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+      },
+    },
   },
 });

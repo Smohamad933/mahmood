@@ -288,3 +288,13 @@ mahmood/
 - **clearDemoData** در استور + کارت «منطقهٔ خطر» در کنسول /system: حذف سفارش‌ها/پیام‌ها/کاربران نمونه با تأیید دومرحله‌ای؛ کاربران واقعی پس از نصب و اپراتور حفظ می‌شوند؛ logout خودکار اگر کاربر جاری حذف شود.
 - نسخه ۱٫۰٫۰ → **۱٫۱٫۰** (root.ts + README)؛ عنوان بخش ۴ بدون واژهٔ دمو؛ بخش تاریخچهٔ نسخه‌ها به README اضافه شد.
 - اعتبارسنجی: tsc تمیز؛ vite build موفق (CSS 72.1KB، JS 564KB).
+
+## ۲۴. هم‌ترازی با ساختار و تنظیمات سرور (قید دائمی) (۲۰۲۶-۱۲-۰۲)
+
+- **قید دائمی پذیرفته‌شده از کاربر**: بک‌اند `backend/src/Minakari.Api/Minakari.Api.csproj` (سولوشن `backend/Minakari.sln`)، فرانت `frontend/` با خروجی `frontend/dist/`؛ MySQL روی `localhost:5678` با دیتابیس `gallery_mahmood` (ConnectionStrings:Default)؛ فضای فایل خصوصی `t:\storage\files`؛ فرانت روی ریشهٔ IIS و بک‌اند روی ساب‌اپلیکیشن `/api`؛ آدرس پایهٔ API نسبی `/api/v1`؛ تحویل: `npm run build` (tsc && vite build) و `dotnet publish backend/src/Minakari.Api/Minakari.Api.csproj -c Release` بدون خطا.
+- appsettings.json: ConnectionStrings:Default ← Port=5678 + Database=gallery_mahmood؛ Files:PrivateStoragePath ← `t:\storage\files`.
+- Program.cs: میان‌افزار یکسان‌سازی مسیر — چون IIS پیشوند /api ساب‌اپلیکیشن را حذف می‌کند و درخواست با Path=/v1/... می‌رسد، به /api/v1/... بازنویسی می‌شود تا کنترلرهای [Route("api/v1/...")] در هر دو حالت پاسخ دهند (قبل از UseAuthorization).
+- فرانت: `lib/api.ts` جدید با API_BASE_URL='/api/v1' و apiFetch (credentials include)؛ vite dev proxy برای /api به localhost:5000.
+- پیش‌فرض‌های کنسول و /install با سرور هم‌تراز شدند: پورت 5678، دیتابیس gallery_mahmood.
+- README: مسیرها به src/Minakari.Api اصلاح، دستور publish اضافه، بخش میزبانی IIS نوشته شد.
+- اعتبارسنجی: `npm run build` (tsc && vite build) بدون خطا ✓ — `dotnet publish` در سندباکس قابل اجرا نیست (SDK موجود نیست)؛ بازبینی ایستای csproj (net8.0 + ImplicitUsings) و middleware انجام شد.

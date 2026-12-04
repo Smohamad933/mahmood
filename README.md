@@ -107,22 +107,32 @@ SOURCE db/schema.sql;   -- یا: mysql -u root -p minakari < db/schema.sql
 ```bash
 cd backend
 dotnet restore
-dotnet run --project Api        # پیش‌فرض: http://localhost:5000
+dotnet run --project src/Minakari.Api   # پیش‌فرض: http://localhost:5000
 ```
 
-رشتهٔ اتصال در `backend/Api/appsettings.json`:
+بیلد انتشار:
+
+```bash
+dotnet publish backend/src/Minakari.Api/Minakari.Api.csproj -c Release
+```
+
+رشتهٔ اتصال در `backend/src/Minakari.Api/appsettings.json`:
 
 ```json
 "ConnectionStrings": {
-  "Default": "Server=127.0.0.1;Port=3306;Database=minakari;User=minakari_app;Password=********;"
+  "Default": "Server=localhost;Port=5678;Database=gallery_mahmood;User=minakari_app;Password=********;CharSet=utf8mb4;SslMode=Preferred;"
 }
 ```
+
+فایل‌های کاربران در فضای خصوصی خارج از ریشهٔ وب ذخیره می‌شود: `Files:PrivateStoragePath` = `t:\storage\files`.
+
+**میزبانی IIS:** فرانت‌اند روی ریشهٔ سایت (`/`) و بک‌اند روی ساب‌اپلیکیشن `/api` منتشر می‌شود. آدرس پایهٔ API در فرانت‌اند نسبی است (`/api/v1`، ثابت `API_BASE_URL` در `frontend/src/lib/api.ts`). چون IIS پیشوند `/api` را حذف می‌کند و درخواست با مسیر `/v1/...` به اپ می‌رسد، میان‌افزار یکسان‌سازی در `Program.cs` آن را به `/api/v1/...` بازنویسی می‌کند تا همان کنترلرهای `api/v1/...` در هر دو حالت (ساب‌اپلیکیشن یا میزبانی مستقل) درست پاسخ دهند.
 
 ساختار پروژه (معماری یکپارچهٔ ماژولار):
 
 | پروژه | مسئولیت |
 |---|---|
-| `Api` | Host، Middleware احراز هویت/سطح دسترسی، DI |
+| `src/Minakari.Api` | Host، Middleware احراز هویت/سطح دسترسی، DI |
 | `Domain` | موجودیت‌ها، enums وضعیت، قواعد گردش کار (`OrderStatusFlow`) |
 | `Infrastructure` | `AppDbContext`، نگاشت‌ها، Repositoryها |
 | `Modules/Orders` … | سرویس‌های ماژول هر حوزه |
