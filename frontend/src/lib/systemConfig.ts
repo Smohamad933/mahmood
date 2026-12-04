@@ -31,6 +31,12 @@ export interface SystemConfig {
     user: string;
     connected: boolean;
   };
+  /** وضعیت نصب اولیه (میزبان /install) */
+  install: {
+    completed: boolean;
+    completedAt: string | null;
+    adminUsername: string | null;
+  };
 }
 
 const KEY = 'minakari-system-config';
@@ -40,6 +46,7 @@ export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   telegram: { botToken: '', botUsername: '', proxyEnabled: true, socksHost: '127.0.0.1', socksPort: '10808', v2rayConfig: '' },
   sms: { provider: '', apiKey: '', senderLine: '', enabled: false },
   database: { host: '127.0.0.1', port: '3306', name: 'minakari', user: 'minakari_app', connected: false },
+  install: { completed: false, completedAt: null, adminUsername: null },
 };
 
 export function getSystemConfig(): SystemConfig {

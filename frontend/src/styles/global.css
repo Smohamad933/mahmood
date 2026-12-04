@@ -2134,3 +2134,83 @@ img { max-width: 100%; }
   /* چت با ارتفاع منطقی‌تر در موبایل */
   .order-chat { height: 440px; }
 }
+
+/* =====================================================================
+   صفحهٔ نصب اولیه (/install)
+   ===================================================================== */
+.install-page {
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgb(8 145 178 / 0.08), transparent 60%),
+    var(--bg);
+}
+.install-panel {
+  width: min(640px, 100%);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.install-brand { display: flex; align-items: center; gap: 12px; padding: 4px 2px 8px; }
+.install-brand__gem {
+  width: 44px; height: 44px; border-radius: 13px;
+  background: linear-gradient(140deg, #2dd4de, var(--brand-strong) 60%, #0e7490);
+  display: grid; place-items: center; color: #fff;
+  box-shadow: 0 8px 20px rgb(8 145 178 / 0.3);
+}
+.install-brand__title { font-size: 18px; font-weight: 800; }
+.install-brand__subtitle { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+
+.install-steps {
+  display: flex; gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px;
+  box-shadow: var(--shadow-1);
+}
+.install-step {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: var(--ink-3);
+  font-size: 11.5px; font-weight: 700;
+  white-space: nowrap;
+}
+.install-step__num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-deep);
+  border: 1px solid var(--line);
+  font-size: 10.5px; font-weight: 800;
+  flex-shrink: 0;
+}
+.install-step--current { background: var(--brand-soft); color: var(--brand-strong); }
+.install-step--current .install-step__num { background: var(--brand-strong); border-color: var(--brand-strong); color: #fff; }
+.install-step--done { color: var(--ink-2); }
+.install-step--done .install-step__num { background: var(--success-soft); border-color: rgb(21 128 61 / 0.3); color: var(--success); }
+
+.install-card { border-top: 3px solid var(--brand); }
+.install-cmds { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.install-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.install-actions .btn--ghost { margin-inline-end: auto; }
+
+.install-done { text-align: center; padding: 34px 24px; border-top: 3px solid var(--success); }
+.install-done__icon {
+  width: 62px; height: 62px; border-radius: 50%;
+  display: grid; place-items: center;
+  margin: 0 auto 14px;
+  background: var(--success-soft);
+  border: 1.5px solid rgb(21 128 61 / 0.35);
+  color: var(--success);
+}
+.install-done__title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.install-done__text { font-size: 13px; color: var(--ink-2); line-height: 2.1; margin-bottom: 18px; }
+
+@media (max-width: 640px) {
+  .install-step__label { display: none; }
+  .install-step { flex: 0 0 auto; padding: 6px; }
+  .install-step--current .install-step__label { display: inline; }
+  .install-steps { justify-content: space-between; }
+  .form-row, .form-row--2, .form-row--3 { grid-template-columns: 1fr; }
+}

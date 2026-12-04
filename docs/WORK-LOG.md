@@ -273,3 +273,10 @@ mahmood/
 - تب‌های سفارش ≤860 بدون اسکرول‌بار مرئی؛ ارتفاع چت در موبایل ۴۴۰px.
 - z-indexها: ناوبری 44 < کشو 46 < مودال 100 < اعلان 90/توست 200 — بدون تداخل.
 - اعتبارسنجی: vite build موفق (CSS 69KB).
+
+## ۲۲. صفحهٔ نصب اولیه (/install) (۲۰۲۶-۱۲-۰۲)
+
+- ویزارد سه‌گامی: ① پیکربندی MySQL (میزبان/پورت/نام/کاربر/رمز با اعتبارسنجی، دستورهای قابل‌کپی CREATE DATABASE و ایمپورت schema.sql، ذخیره در systemConfig.database + connected) ② احراز اپراتور مخفی با verifyRootCredentials (بدون عبور، گام ۳ باز نمی‌شود) ③ ساخت حساب مدیر اصلی (یکتایی نام کاربری، رزرو نام اپراتور، هش SHA-256) و ثبت وضعیت نصب.
+- پس از تکمیل: install.completed=true در systemConfig → بازکردن /install ریدایرکت به /login؛ صفحهٔ پایان با خلاصه و دکمهٔ رفتن به ورود.
+- روت عمومی /install خارج از RequireAuth در App.tsx؛ CSS اختصاصی (نشانگر گام قرصی، کارت‌ها، حالت موبایل)؛ CLAUDE-style IDs: install-db-*/install-root-*/install-admin-*/install-finish.
+- اعتبارسنجی: tsc تمیز؛ vite build موفق (CSS 71.5KB، JS 561KB).
