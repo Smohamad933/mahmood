@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import {
+  Cancel01Icon,
   UserMultipleIcon as Users,
   ChatBotIcon as Bot,
   Tick01Icon as Check,
@@ -544,6 +545,35 @@ export function SystemSettingsPage() {
               ایجاد و احراز حساب مدیر
             </button>
           </div>
+        </div>
+      </div>
+
+      <div className="card danger-zone" data-testid="system-danger-zone">
+        <div className="card__header">
+          <Cancel01Icon size={16} style={{ color: 'var(--danger)' }} />
+          <span className="card__title">منطقهٔ خطر — شروع واقعی سامانه</span>
+          <span className="card__hint">برای گذار از دادهٔ نمونه به استفادهٔ واقعی</span>
+        </div>
+        <div className="card__body">
+          <p className="danger-zone__text">
+            حذف همهٔ سفارش‌ها، پیام‌ها و کاربران نمونه (سارا، رضا، نگار، علی و مدیر نمونه).
+            حساب اپراتور سامانه و حساب‌هایی که پس از نصب ساخته‌اید حفظ می‌شوند و برگشتی در کار نیست.
+          </p>
+          <button
+            className="btn btn--danger"
+            data-testid="system-clear-demo"
+            onClick={() => {
+              const step1 = window.confirm('همهٔ سفارش‌ها و کاربران نمونه حذف می‌شوند. ادامه؟');
+              if (!step1) return;
+              const step2 = window.confirm('این عمل برگشت‌پذیر نیست. مطمئنید؟');
+              if (!step2) return;
+              actions.clearDemoData();
+              toast('دادهٔ نمونه پاک شد؛ سامانه برای شروع واقعی آماده است', 'success');
+            }}
+          >
+            <Cancel01Icon size={15} />
+            حذف دادهٔ نمونه و شروع واقعی
+          </button>
         </div>
       </div>
     </div>

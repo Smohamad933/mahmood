@@ -5,7 +5,7 @@
 // همچنین: شمارهٔ نسخهٔ رسمی و اعمال فونت ذخیره‌شدهٔ سامانه.
 // =====================================================================
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 export const ROOT_USERNAME = 'Mohusyn';
 export const ROOT_PASSWORD_SHA256 = 'cb9f119135f250edf742bf2c1e924ba85db4892b2bda503b8f25bc6f720b8360';

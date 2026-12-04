@@ -79,6 +79,8 @@ export interface StoreActions {
   logout: () => void;
   /** به‌روزرسانی حساب کاربری جاری: نام کاربری، هش رمز یا عکس پروفایل */
   updateAccount: (userId: string, patch: { username?: string; passwordHash?: string; avatarUrl?: string | null }) => void;
+  /** حذف کامل دادهٔ نمونه برای شروع واقعی — کاربران واقعی و اپراتور حفظ می‌شوند */
+  clearDemoData: () => void;
   /** ساخت حساب کاربری جدید (توسط مدیر) — هش رمز پیش‌محاسبه‌شده دریافت می‌کند */
   createAccount: (input: { name: string; username: string; passwordHash: string; role: 'ADMIN' | 'STORE' | 'WORKSHOP'; branchId: string; phone?: string; jobTitle?: string }) => DemoUser;
   resetDemo: () => void;
@@ -167,6 +169,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       users: s.users.map((u) => (u.id === userId && !u.everLoggedIn ? { ...u, everLoggedIn: true } : u)),
     })),
     logout: () => setState((s) => ({ ...s, currentUserId: null })),
+    clearDemoData: () => {
+      setState((s) => {
+        const seededIds = new Set(['u-admin', 'u-sara', 'u-reza', 'u-negar', 'u-ali']);
+        const keptUsers = s.users.filter((u) => !seededIds.has(u.id));
+        const currentStillThere = keptUsers.some((u) => u.id === s.currentUserId);
+        return {
+          ...s,
+          users: keptUsers,
+          orders: [],
+          notifications: [],
+          currentUserId: currentStillThere ? s.currentUserId : (keptUsers.some((u) => u.id === 'u-root') ? 'u-root' : null),
+        };
+      });
+    },
     updateAccount: (userId, patch) => {
       setState((s) => ({
         ...s,

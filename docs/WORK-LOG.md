@@ -280,3 +280,11 @@ mahmood/
 - پس از تکمیل: install.completed=true در systemConfig → بازکردن /install ریدایرکت به /login؛ صفحهٔ پایان با خلاصه و دکمهٔ رفتن به ورود.
 - روت عمومی /install خارج از RequireAuth در App.tsx؛ CSS اختصاصی (نشانگر گام قرصی، کارت‌ها، حالت موبایل)؛ CLAUDE-style IDs: install-db-*/install-root-*/install-admin-*/install-finish.
 - اعتبارسنجی: tsc تمیز؛ vite build موفق (CSS 71.5KB، JS 561KB).
+
+## ۲۳. جمع‌بندی نسخهٔ فاینال ۱٫۱٫۰ (۲۰۲۶-۱۲-۰۲)
+
+- index.html: viewport-fit=cover (شرط کارکرد safe-area در iOS)، meta description و تگ‌های apple-web-app.
+- **ErrorBoundary** (components/ErrorBoundary.tsx): گرفتن خطاهای رندر با پیام فارسی و دکمهٔ بازآوری؛ کل Routes پوشش داده شد.
+- **clearDemoData** در استور + کارت «منطقهٔ خطر» در کنسول /system: حذف سفارش‌ها/پیام‌ها/کاربران نمونه با تأیید دومرحله‌ای؛ کاربران واقعی پس از نصب و اپراتور حفظ می‌شوند؛ logout خودکار اگر کاربر جاری حذف شود.
+- نسخه ۱٫۰٫۰ → **۱٫۱٫۰** (root.ts + README)؛ عنوان بخش ۴ بدون واژهٔ دمو؛ بخش تاریخچهٔ نسخه‌ها به README اضافه شد.
+- اعتبارسنجی: tsc تمیز؛ vite build موفق (CSS 72.1KB، JS 564KB).

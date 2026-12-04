@@ -2214,3 +2214,23 @@ img { max-width: 100%; }
   .install-steps { justify-content: space-between; }
   .form-row, .form-row--2, .form-row--3 { grid-template-columns: 1fr; }
 }
+
+/* منطقهٔ خطر + مرز خطا */
+.danger-zone { border-color: rgb(224 87 76 / 0.35); }
+.danger-zone__text { font-size: 12px; color: var(--ink-2); line-height: 2; margin: 0 0 12px; }
+.error-boundary {
+  min-height: 100vh; display: grid; place-items: center;
+  background: var(--bg); padding: 20px;
+}
+.error-boundary__card {
+  width: min(440px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  padding: 34px 28px;
+  text-align: center;
+}
+.error-boundary__gem { font-size: 26px; color: var(--brand-strong); margin-bottom: 10px; }
+.error-boundary__title { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+.error-boundary__text { font-size: 13px; color: var(--ink-2); line-height: 2.1; margin-bottom: 16px; }

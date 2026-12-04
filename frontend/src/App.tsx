@@ -12,6 +12,7 @@ import { AdminPage } from './pages/AdminPage';
 import { SystemSettingsPage } from './pages/SystemSettingsPage';
 import { AccountPage } from './pages/AccountPage';
 import { InstallPage } from './pages/InstallPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { currentUser } = useStore();
@@ -22,21 +23,23 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 function AppRoutes() {
   const { currentUser } = useStore();
   return (
-    <Routes>
-      <Route
-        path="/login"
-        element={currentUser ? <Navigate to="/" replace /> : <LoginPage />}
-      />
-      <Route path="/install" element={<InstallPage />} />
-      <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
-      <Route path="/orders" element={<RequireAuth><OrdersPage /></RequireAuth>} />
-      <Route path="/orders/new" element={<RequireAuth><OrderCreatePage /></RequireAuth>} />
-      <Route path="/orders/:publicId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
-      <Route path="/admin" element={<RequireAuth><AdminPage /></RequireAuth>} />
-      <Route path="/system" element={<RequireAuth><SystemSettingsPage /></RequireAuth>} />
-      <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+    <ErrorBoundary>
+      <Routes>
+        <Route
+          path="/login"
+          element={currentUser ? <Navigate to="/" replace /> : <LoginPage />}
+        />
+        <Route path="/install" element={<InstallPage />} />
+        <Route path="/" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+        <Route path="/orders" element={<RequireAuth><OrdersPage /></RequireAuth>} />
+        <Route path="/orders/new" element={<RequireAuth><OrderCreatePage /></RequireAuth>} />
+        <Route path="/orders/:publicId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
+        <Route path="/admin" element={<RequireAuth><AdminPage /></RequireAuth>} />
+        <Route path="/system" element={<RequireAuth><SystemSettingsPage /></RequireAuth>} />
+        <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+      </ErrorBoundary>
   );
 }
 
